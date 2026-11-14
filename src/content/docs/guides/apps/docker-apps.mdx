@@ -12,7 +12,7 @@ image from Docker Hub or another registry, or paste a Compose file with several 
 ekPanel keeps the app's ports private, puts a domain with free HTTPS in front of it, and brings it
 back if its containers disappear.
 
-There are four ways to make an app. This page covers the first two:
+There are five ways to make an app. This page covers the first two:
 
 | App type (in the panel) | What it is | Who can use it |
 | --- | --- | --- |
@@ -20,6 +20,10 @@ There are four ways to make an app. This page covers the first two:
 | **Compose file** | Several services described in a `docker-compose.yml` | Administrators only |
 | **Git repository** | Built from a branch, see [Git deploys](/guides/apps/git-deploys/) | Administrators, and customers whose package includes Git apps |
 | From the **catalogue** | A ready-made service, see [App catalogue](/guides/apps/catalog/) | Administrators, and customers whose package allows its images |
+| **Service** (next release) | A command run by systemd from a website's folder, without Docker, see [Service apps](/guides/apps/service-apps/) | Administrators set them up, also for customers |
+
+Everything below about containers, images and volumes is about the first four. A service app
+has no container: its program runs on the server itself, as a website's account.
 
 ## Before you start
 
@@ -275,8 +279,9 @@ for Git apps, all its [previews](/guides/apps/git-deploys/#pull-request-previews
 
 ## Limits and what is not there yet
 
-- An app runs on one server. Moving an app to another server, or to another owner, is not there
-  yet (see the [roadmap](/project/roadmap/)).
+- An app runs on one server. You can [move it to another server](/guides/apps/move/), and from
+  the next release an administrator can give it to another owner with
+  [Change owner](/guides/admin/customers/#change-the-owner).
 - [Backups](/guides/data/backups/) cover websites and databases, **not** app volumes. Back up
   important app data yourself for now.
 - An app gets one domain on one port. Apps that need several domains or ports need a Compose file
@@ -300,5 +305,7 @@ and use **Service for the domain** and **Port inside the container** instead, or
 
 - [App catalogue](/guides/apps/catalog/): One-click services such as Uptime Kuma, n8n and Nextcloud.
 - [Git deploys](/guides/apps/git-deploys/): Build and release your own code from a repository.
+- [Service apps](/guides/apps/service-apps/): Run Node.js, Go or a worker from a website's folder, without Docker.
 - [Web terminal](/guides/apps/terminal/): A shell inside a running container.
 - [Cron jobs](/guides/websites/cron/): Run commands inside an app's container on a schedule.
+- [Move to another server](/guides/apps/move/): Move an app and its data to another server.

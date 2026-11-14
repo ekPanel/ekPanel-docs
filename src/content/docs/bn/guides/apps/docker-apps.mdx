@@ -12,7 +12,7 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 paste করতে পারেন। ekPanel app-এর port-গুলো private রাখে, সামনে free HTTPS-সহ একটা domain বসায়, আর
 container হারিয়ে গেলে app-টা আবার ফিরিয়ে আনে।
 
-App বানানোর চারটা উপায় আছে। এই পাতায় প্রথম দুটো নিয়ে কথা:
+App বানানোর পাঁচটা উপায় আছে। এই পাতায় প্রথম দুটো নিয়ে কথা:
 
 | App-এর ধরন (panel-এ) | এটা কী | কে ব্যবহার করতে পারেন |
 | --- | --- | --- |
@@ -20,6 +20,10 @@ App বানানোর চারটা উপায় আছে। এই �
 | **Compose ফাইল** | একটা `docker-compose.yml`-এ লেখা একাধিক service | শুধু admin |
 | **Git রিপোজিটরি** | একটা branch থেকে build হয়, দেখুন [Git deploy](/guides/apps/git-deploys/) | Admin, আর যেসব customer-এর package-এ Git app আছে |
 | **ক্যাটালগ** থেকে | একটা তৈরি service, দেখুন [App catalogue](/guides/apps/catalog/) | Admin, আর যেসব customer-এর package এর image-গুলো allow করে |
+| **সার্ভিস** (Service, পরের release) | একটা website-এর folder থেকে systemd-এর চালানো একটা command, Docker ছাড়া, দেখুন [Service app](/guides/apps/service-apps/) | Admin সেট আপ করেন, customer-দের জন্যও |
+
+নিচে container, image আর volume নিয়ে যা আছে, সব প্রথম চারটার কথা। Service app-এর কোনো container নেই: তার
+program server-এই চলে, একটা website-এর account হিসেবে।
 
 ## শুরু করার আগে
 
@@ -275,8 +279,8 @@ App মুছলে তার web server site, তার [cron job](/guides/webs
 
 ## Limit আর যা এখনো নেই
 
-- একটা app একটা server-এ চলে। App-কে অন্য server-এ, বা অন্য মালিকের কাছে সরানো এখনো নেই (দেখুন
-  [roadmap](/project/roadmap/))।
+- একটা app একটা server-এ চলে। App [অন্য server-এ সরাতে](/guides/apps/move/) পারেন, আর পরের release থেকে একজন admin
+  [মালিক বদলান](/guides/admin/customers/#change-the-owner) দিয়ে এটা অন্য মালিককে দিতে পারেন।
 - [Backup](/guides/data/backups/)-এ website আর database থাকে, app volume **থাকে না**। আপাতত app-এর
   জরুরি data নিজে backup করুন।
 - একটা app একটা port-এ একটা domain পায়। যেসব app-এর একাধিক domain বা port লাগে, সেগুলোর জন্য public
@@ -300,5 +304,7 @@ publish করুন। Visitor-দের সরাসরি ওই port-এ প
 
 - [App catalogue](/guides/apps/catalog/): Uptime Kuma, n8n আর Nextcloud-এর মতো এক click-এর service।
 - [Git deploy](/guides/apps/git-deploys/): Repository থেকে নিজের code build আর release করুন।
+- [Service app](/guides/apps/service-apps/): Docker ছাড়া, একটা website-এর folder থেকে Node.js, Go বা worker চালান।
 - [Web terminal](/guides/apps/terminal/): চলমান container-এর ভেতরে একটা shell।
 - [Cron job](/guides/websites/cron/): নির্দিষ্ট সময়ে app-এর container-এর ভেতরে command চালান।
+- [অন্য server-এ সরান](/guides/apps/move/): একটা app আর তার data অন্য server-এ সরান।

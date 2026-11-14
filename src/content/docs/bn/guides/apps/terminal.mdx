@@ -2,7 +2,7 @@
 title: Web terminal
 description: Browser-এ একটা server-এর root shell, বা কোনো app-এর container-এর ভেতরে একটা shell খুলুন।
 sidebar:
-  order: 4
+  order: 5
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components';
@@ -32,7 +32,9 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 1. Server-এর পাতায় **টার্মিনাল**-এ, অথবা app-এর পাতায় **শেল**-এ click করুন।
 
 2. Panel জিজ্ঞেস করে "আবার পাসওয়ার্ড দিন" (Enter your password again)। আপনার password দিন, আর
-   two-factor ব্যবহার করলে তার code-ও, তারপর **টার্মিনাল খুলুন** (Open terminal)-এ click করুন।
+   two-factor ব্যবহার করলে তার code-ও, তারপর **টার্মিনাল খুলুন** (Open terminal)-এ click করুন। Code-টা
+   আপনার authenticator app-এর, বা আপনার একটা [recovery code](/guides/security/accounts/#recovery-codes) (সেটা ব্যবহার হয়ে
+   যায়)। Passkey দিয়ে terminal খোলে না: password তবুও লাগে।
 
    এই নিশ্চিতকরণ **15 মিনিট** থাকে, শুধু এই browser session-এর জন্য। ওই সময়ের মধ্যে আবার না লিখেই আরও
    terminal খুলতে পারবেন।
@@ -103,6 +105,8 @@ password দিলে panel 15 মিনিটের জন্য নতুন �
 - কোনো **website**-এর নিজের Linux account হিসেবে shell (site হিসেবে Composer, WP-CLI বা Artisan
   চালানোর জন্য): এখনো নেই। আপাতত [SFTP](/guides/websites/files/) বা একটা
   [cron job](/guides/websites/cron/) ব্যবহার করুন।
+- [Service app](/guides/apps/service-apps/)-এর (পরের release থেকে) কোনো container নেই, তাই **শেল** (Shell)-ও নেই:
+  "সার্ভিস অ্যাপের কোনো কন্টেইনার নেই; এর ওয়েবসাইটের ফাইল ব্যবহার করুন।"
 - দেখুন [roadmap](/project/roadmap/)।
 
 ## সমস্যা সমাধান

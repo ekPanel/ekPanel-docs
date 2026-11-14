@@ -28,8 +28,9 @@ limited by its **scopes** (what areas it may read or change). Shown once, can ex
 the panel under **Your account → API tokens**. See [API tokens](/guides/security/api-tokens/).
 
 **App**: Something that runs in Docker containers: a Docker image, a Compose file, a Git repository
-built on the server, or a service from the catalogue. Apps can get a domain with HTTPS. Not
-the same as a [website](#w).
+built on the server, or a service from the catalogue; or, from the next release, a
+[service app](#s) without Docker. Apps can get a domain with HTTPS. Not the same as a
+[website](#w).
 
 **Audit log**: A record of every change made in the panel: who did what, when and from which address. The
 database refuses to change or delete its entries.
@@ -138,6 +139,10 @@ servers and Docker images, and whether SFTP, FTP and Git apps are included.
 **Panel**: The central program (`ekpanel`) with the web UI, the API and the PostgreSQL database. It keeps
 the desired state and sends work to the agents. It runs on one server and can manage many.
 
+**Passkey**: A way to sign in with your fingerprint, face, device PIN or a security key instead of a password and
+code (the WebAuthn standard). It works only on the panel address it was added on. Comes with the next release. See
+[Account security](/guides/security/accounts/#passkeys).
+
 **PHP-FPM pool**: A group of PHP worker processes for one website, running as that website's Linux account.
 Each website has its own pool, so websites cannot read each other's files.
 
@@ -160,8 +165,12 @@ change, when an agent reconnects, and every 10 minutes.
 **Recovery key**: The password that encrypts your backups. It is shown once when you set up a backup location
 and stays only on the server. Without it, nobody can read the backups, including you.
 
-**Reseller**: A role planned for phase 4e: someone who sells hosting to their own customers within limits an
-administrator gives them. It is not usable yet.
+**Recovery code**: One of ten one-time codes the panel shows when you turn on two-factor sign-in. Each one signs
+you in once instead of the authenticator app's code. Not the same as a backup's recovery key. Comes with the next
+release. See [Account security](/guides/security/accounts/#recovery-codes).
+
+**Reseller**: Someone who sells hosting on your servers to their own customers, with their own packages, within
+limits an administrator gives them. Comes with the next release. See [Resellers](/guides/admin/resellers/).
 
 **Restic repository**: The place where backups are stored: a folder on the server or a bucket in S3-compatible
 storage. ekPanel uses restic, which encrypts and deduplicates: unchanged data is stored only
@@ -171,6 +180,11 @@ once.
 
 **Scope**: What an [API token](#a) may do: `read` to look at everything its owner can see, or one
 area such as `sites` or `dns` to change it. See [Scopes](/reference/api/#scopes).
+
+**Service app**: An app without Docker: a command that systemd keeps running from a folder of a
+website, as that website's Linux account, such as a Node.js site, a Go program or a queue worker.
+Its unit is `ekpanel-app-<name>.service`. From the next release. See
+[Service apps](/guides/apps/service-apps/).
 
 **Server**: A Linux machine managed by ekPanel, with an agent on it. The panel's own server is usually the
 first one.
@@ -207,6 +221,11 @@ else; there is no operation that runs a shell command.
 **Website, site**: A domain served by Caddy from a folder on a server: static files, or PHP with a chosen version.
 Each website has its own Linux account, home folder and PHP pool. Not the same as an
 [app](#a).
+
+**White-label, brand**: Giving the panel your own name, color, logo and domain, so customers see your
+hosting business instead of ekPanel. The **brand** is that set: the panel's, set by an administrator, or
+a [reseller](#r)'s own, for them and their customers. Comes with the next release. In the panel it is
+**Branding**. See [Branding](/guides/admin/branding/).
 
 **WP-CLI**: WordPress's command line tool. ekPanel uses it, as the website's own account, to install and
 update WordPress.

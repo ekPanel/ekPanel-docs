@@ -1,0 +1,320 @@
+---
+title: Service apps
+description: Run a Node.js, Go or other program, or a worker, from a website's folder as a systemd service, with a port, a domain, a build command and limits.
+sidebar:
+  order: 4
+---
+
+import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+A **service app** is a command that systemd keeps running from a folder of one of your websites,
+as that website's Linux account: a Next.js site, a Go binary, a Node.js API, or a worker such as
+a Laravel queue runner. There is no Docker and no image. The code lives in the website, so the
+website's [file manager, SFTP and FTP](/guides/websites/files/) and its
+[backups](/guides/data/backups/) cover it. If you know aaPanel's Node and Go projects, this is
+ekPanel's way to run them.
+
+<Aside type="caution" title="New after v0.1.0">
+Service apps are in the main repository's `dev` branch and come with the **next release**. A
+panel on v0.1.0 does not offer **Service** under **App type** yet.
+</Aside>
+
+## Before you start
+
+- **You are an administrator.** Only administrators set up and change service apps, for
+  themselves or for a customer. A service app runs a command on the server, so customers and
+  resellers cannot write one; customers can start, stop, restart and build the ones made for
+  them (see [Who can do what](#who-can-do-what)).
+- **A website on the server to run from.** It belongs to the same owner as the app: one of your
+  own websites for yourself, or one of the customer's websites for a customer. A static website
+  is enough; see [Websites](/guides/websites/websites/).
+- **The app's files in that website**, in a folder of its home folder `/home/<account>/`, such
+  as `/home/<account>/shop`. Upload them with the file manager, SFTP or FTP. There is no Git
+  deploy into the folder yet.
+- **For a domain**, its DNS pointing at the server, as for any [app](/guides/apps/docker-apps/#domain-and-free-https).
+
+## Create a service app
+
+<Steps>
+
+1. Open **Apps** and click **Add app**. Under **App type**, choose **Service**: "A command from a
+   website's folder: Node.js, Go and other programs, or a worker."
+
+2. Enter a **Name** (2 to 32 lowercase letters, digits and dashes), choose the server and, under
+   **For**, yourself (**Administrators (no package)**) or the customer it is for.
+
+3. Choose the **Website**. "The app runs from this website's folder, as its account." Only
+   websites of the owner chosen under **For** on this server are listed. If there are none, the
+   panel says "This server has no website of this owner yet. Add one first; it holds the app's
+   files."
+
+4. Enter the **Folder**, inside the website: for example `shop` for `/home/<account>/shop`, or
+   `apps/api`. Leave it empty to run in the home folder itself. The folder must exist when the
+   app starts.
+
+5. Choose the **Runtime**:
+   - **Node.js 26**, **24** or **22**: ekPanel installs this Node.js, with npm, pnpm and Yarn, the
+     first time an app needs it (see [Node.js](#nodejs)).
+   - **None (a program or script)**: "For Go and other programs, and PHP or Python scripts: the
+     server's own programs are on the PATH." For example `php8.4 artisan horizon` or `./api`.
+
+6. Enter the **Start command**, on one line. It runs with `/bin/sh` in the folder, for example
+   `pnpm start`, `node server.js` or `./api`. It must keep running, not start something in the
+   background and exit: ekPanel restarts it whenever it stops.
+
+7. Optionally enter a **Build command**, such as `pnpm install --frozen-lockfile && pnpm build`.
+   It runs only when you press **Build** (see [Build](#build)).
+
+8. If the app answers on a port (a website or an API), turn on **Listens on a port**. Leave it off
+   for workers. Then either leave **Port** empty (**Chosen by ekPanel**) or enter the port the
+   program insists on (see [Ports](#ports)).
+
+9. Optionally enter a **Domain** and choose the **SSL certificate (HTTPS)**. A domain needs
+   **Listens on a port**.
+
+10. Add **Environment variables** if the app needs them, and memory and CPU limits under
+    **Limits and advanced settings** (see below).
+
+11. Click **Create app**. The first start of a Node.js version downloads it, which takes about a
+    minute. Then the app page shows the app as working.
+
+</Steps>
+
+Several service apps can run from the **same folder**, each with its own start command, port and
+domain: for example the admin, portal and storefront of one monorepo.
+
+## Examples
+
+<Tabs>
+<TabItem label="Next.js">
+
+| Field | Value |
+| --- | --- |
+| **Folder** | `shop` |
+| **Runtime** | Node.js 24 |
+| **Start command** | `pnpm start` |
+| **Build command** | `pnpm install --frozen-lockfile && pnpm build` |
+| **Listens on a port** | on, **Port** empty |
+| **Domain** | `shop.example.com` |
+
+Upload the project (without `node_modules` and `.next`), click **Create app**, then **Build**.
+`next start` listens on the port in `PORT`, which ekPanel sets.
+
+For a monorepo, make one app per part from the same folder, with start commands such as
+`pnpm --filter admin start` and `pnpm --filter storefront start`, each with its own domain.
+
+</TabItem>
+<TabItem label="Go binary">
+
+| Field | Value |
+| --- | --- |
+| **Folder** | `api` |
+| **Runtime** | None (a program or script) |
+| **Start command** | `./api` |
+| **Listens on a port** | on, **Port** `4007` |
+| **Domain** | `api.example.com` |
+
+Upload the binary built for Linux (amd64 or arm64) and make it executable (for example with
+`chmod +x api` over SFTP). This one listens on port 4007 whatever `PORT` says, so its port is
+entered.
+
+</TabItem>
+<TabItem label="Laravel queue worker">
+
+| Field | Value |
+| --- | --- |
+| **Folder** | `public_html` (where `artisan` is, for Laravel made by the [PHP app installer](/guides/websites/php-apps/)) |
+| **Runtime** | None (a program or script) |
+| **Start command** | `php8.4 artisan horizon` |
+| **Listens on a port** | off |
+
+A worker has no port and no domain. Use the PHP version of the website, such as `php8.4`.
+Without Horizon, `php8.4 artisan queue:work` works the same way.
+
+</TabItem>
+<TabItem label="Node.js on a fixed port">
+
+| Field | Value |
+| --- | --- |
+| **Folder** | `chat` |
+| **Runtime** | Node.js 22 |
+| **Start command** | `node server.js` |
+| **Listens on a port** | on, **Port** `3000` |
+
+For a program that always listens on its own port and does not read `PORT`.
+
+</TabItem>
+</Tabs>
+
+## Ports
+
+- **Leave Port empty** and ekPanel picks a free port between 20000 and 29999 and gives it to the
+  program as the `PORT` variable. The app page shows it under **Port**, for example
+  `127.0.0.1:20004 (PORT)`. Most Node.js frameworks read `PORT`.
+- **Enter a port** (1024 to 65535) only if the program insists on its own. No other app on the
+  server may use it: otherwise "Another app on this server uses this port."
+- With a domain, the web server (Caddy) forwards requests to `127.0.0.1` on that port, with free
+  HTTPS, as for [any app](/guides/apps/docker-apps/#domain-and-free-https).
+
+<Aside type="caution">
+ekPanel checks a port you enter only against its other apps, not against other programs on the
+server (MariaDB on 3306, the panel on 8080 on the panel's server, and so on). Choose one nothing
+else uses.
+
+Unlike a Docker app, a service app's program decides which address it listens on. Many listen on
+every address, so their port can be reached from outside unless a firewall blocks it. Turn the
+[firewall](/guides/security/firewall/) on (it blocks incoming connections by default), or make
+the program listen on `127.0.0.1`.
+</Aside>
+
+## Environment variables
+
+Enter `KEY=value` lines, as for [other apps](/guides/apps/docker-apps/#environment-variables). They
+are given to the app and to its build. Values reach the program **exactly as typed**, including
+quotes, `$` and `%`.
+
+ekPanel also sets `HOME` (the website's home folder), `PATH` and, for an app with a port, `PORT`.
+On the server, the variables are kept in `/srv/ekpanel/apps/<name>/env`, which only root can read.
+
+## Build
+
+When an app has a build command, its page has a **Build** button and a **Build** card. Pressing
+**Build**:
+
+1. runs the build command "as the app runs, in its folder": as the website's account, with the
+   same runtime, variables, limits and sandbox as the app;
+2. shows its state on the card (**Not built yet**, **Building…**, **Built** or **Failed**) and,
+   when it ends, its output (the last 256 KB);
+3. restarts the app after a good build, if it is running. A failed build leaves the app as it was.
+
+A build that takes longer than 30 minutes is stopped and counts as failed. Only one build of an
+app runs at a time ("A build is already running."). The build also shows as a task, "Build `<name>`", and the audit log records "App build started".
+
+To release new code: upload the changed files, then click **Build** (or **Restart**, if nothing
+needs building). **Update image** does not apply: "A service app has no images; upload its new
+files and build it."
+
+## Node.js
+
+The first time an app needs a Node.js version, the server:
+
+- downloads the newest release of that line (26, 24 or 22) for Linux amd64 or arm64 from
+  `nodejs.org`;
+- checks it against the SHA-256 checksums the Node.js project publishes with it;
+- adds pnpm and Yarn with npm, because Node.js no longer brings them (Corepack left it in
+  version 25);
+- keeps it in `/usr/local/lib/ekpanel/node/<major>`, for example
+  `/usr/local/lib/ekpanel/node/24`, shared by all apps on the server that use that version.
+
+This takes about a minute. That Node.js's `bin` folder comes first on the app's `PATH`, so
+`node`, `npm`, `npx`, `pnpm` and `yarn` work in the start and build commands.
+
+## The app page
+
+| Button or section | What it does |
+| --- | --- |
+| **Start** / **Stop** | Stops the program, or starts it again. A stopped app stays stopped, also after the server restarts |
+| **Restart** | Restarts the program. Not available while it is stopped |
+| **Build** | Runs the build command (only when the app has one) |
+| Facts | **Website**, **Folder**, **Runs as** (the website's account and the unit, `ekpanel-app-<name>.service`), **Runtime** and **Port** |
+| **Process** | The program's state (running, restarting, exited), since when it runs, how often it was restarted, and its memory |
+| **Logs** | The program's output (from systemd's journal), the last 100 to 5,000 lines |
+| **Settings** | Change everything above; **Save and apply**. Administrators only |
+
+A program that stops is started again after 3 seconds. ekPanel also checks every app regularly,
+as it does websites (see [Desired state](/concepts/desired-state/)).
+
+## The sandbox
+
+A service app runs as the website's own Linux account, with less than that account normally has:
+
+- **No privileges:** no root, no capabilities, and it cannot gain any (`NoNewPrivileges`).
+- **The system is read-only** to it. It can write only in its own website's home folder.
+- **It sees only its own home folder.** Other websites' home folders are hidden from it, also
+  those of the same owner.
+- **A private `/tmp`** and no access to devices.
+- **Limits:** for a customer, it runs inside the customer's
+  [slice](/guides/admin/customers/#how-memory-and-cpu-limits-are-enforced), with their
+  package's memory and CPU for everything they run together. On top of that come the app's own
+  **Memory limit (MB)** and **CPU limit (cores)** under **Limits and advanced settings**. When it
+  needs more memory than allowed, the kernel stops it, and ekPanel starts it again.
+
+## Who can do what
+
+| | Administrators | Customers |
+| --- | --- | --- |
+| Create a service app, change its settings | Yes, for themselves, or for a customer from one of that customer's websites | No: "Only administrators set up and change service apps." |
+| See it, start, stop, restart, build, read its logs | Yes | Yes, their own |
+| Delete it | Yes | Yes, their own |
+
+A customer's service app counts as one app in their [package](/guides/admin/customers/#package-limits).
+Resellers cannot set up service apps; an administrator does it for their customers.
+
+**Changing the owner:** a service app belongs to its website's owner. When you
+[change the owner](/guides/admin/customers/#change-the-owner) of the website, its service apps
+follow it. A service app cannot be given to anyone else on its own: "A service app belongs to
+its website's owner; change the website's owner instead."
+
+**Suspending:** [suspending a customer](/guides/admin/customers/#suspend-a-customer) stops their
+service apps, and unsuspending starts them again.
+
+## Deleting a service app
+
+Delete it like [any app](/guides/apps/docker-apps/#deleting-an-app): **Delete this app**, then
+**Delete app**. This stops it and removes its systemd unit, its variables
+(`/srv/ekpanel/apps/<name>`) and its domain. **The files stay in the website**: delete them with
+the file manager if you no longer need them. The dialog says so, and has no **Also delete all
+its data** box for a service app, because its files belong to the website.
+
+## Limits and what is not there yet
+
+- **No moving yet.** A service app cannot [move to another server](/guides/apps/move/): "Service
+  apps run from their website's folder and cannot move to another server yet." Neither can its
+  website, nor (with [Move a customer](/guides/admin/move-customer/)) its owner's things on that
+  server.
+- **The website stays while service apps run from it.** It cannot be
+  [moved](/guides/websites/move/) or [deleted](/guides/websites/websites/#delete-a-website): "Service
+  apps run from this website's folder. Delete them, or choose another website for them, first."
+- **No cron jobs of its own:** "A service app has no cron jobs of its own. Add them to its
+  website, starting with cd into the app's folder." A [cron job](/guides/websites/cron/) of the
+  website runs as the same account. It
+  starts in `public_html`, so change to the app's folder first, and call Node.js by its full
+  path, for example
+  `cd /home/<account>/shop && /usr/local/lib/ekpanel/node/24/bin/node scripts/report.js`.
+- **No terminal:** "A service app has no container; use its website's files."
+- **No Git deploys** into the folder yet: upload the files, then **Build**.
+- **One domain** per app, on its one port.
+- A Node.js version, once installed, is not updated by ekPanel to a newer release of its line.
+- A program that exits right after it starts still shows the app as working. Its **Process** card
+  says "restarting" with the number of restarts, and **Logs** says why.
+- Tried in the project's test VM (Ubuntu 24.04): a Node.js app with its domain, `PORT` and
+  build, a Go binary on its own port, a worker, a customer's app in their slice, suspending, and
+  deleting. Not yet on real servers.
+
+## Troubleshooting
+
+**The app page shows "the folder /home/… does not exist; upload the app there first".** The
+**Folder** is wrong, or the files are not uploaded yet. Upload them, or correct the folder in
+**Settings**, then **Save and apply**.
+
+**The app keeps restarting.** The **Process** card says "restarting" and counts restarts. Open
+**Logs**: the program's own error is there, such as a missing `node_modules` (click **Build**), a
+missing variable, or a port that is already in use.
+
+**"Another app on this server uses this port."** (`port_taken`) Choose another port, or leave
+**Port** empty so ekPanel picks a free one and passes it as `PORT`.
+
+**The domain answers with an error (502).** The program does not listen on the app's port. Check
+that it reads `PORT`, or that **Port** is the one it insists on, and look at **Logs**.
+
+**The build fails.** The **Build** card shows the output and "The build failed (exit code …)".
+A build that ran out of memory needs a higher **Memory limit (MB)**, or a larger package for a
+customer.
+
+## Related
+
+- [Docker apps](/guides/apps/docker-apps/): Domains, variables and limits work the same way.
+- [Websites](/guides/websites/websites/): The website a service app runs from.
+- [Files, SFTP and FTP](/guides/websites/files/): Upload the app's code.
+- [Cron jobs](/guides/websites/cron/): Scheduled jobs of the website, in the same account.
+- [Customers and packages](/guides/admin/customers/): Limits for customers' apps.
