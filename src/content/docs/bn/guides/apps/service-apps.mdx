@@ -1,0 +1,297 @@
+---
+title: Service app
+description: একটা website-এর folder থেকে Node.js, Go বা অন্য কোনো program, কিংবা একটা worker systemd service হিসেবে চালান, port, domain, build command আর limit-সহ।
+sidebar:
+  order: 4
+---
+
+import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+**Service app** হলো এমন একটা command, যা systemd আপনার কোনো website-এর একটা folder থেকে, ওই website-এর
+Linux account হিসেবে, চালু রাখে: একটা Next.js site, একটা Go binary, একটা Node.js API, অথবা Laravel queue
+runner-এর মতো একটা worker। এতে Docker বা image নেই। Code থাকে website-এর ভেতরে, তাই website-এর
+[file manager, SFTP আর FTP](/guides/websites/files/) আর তার [backup](/guides/data/backups/) এটাকেও ধরে। aaPanel-এর
+Node আর Go project চেনা থাকলে, ekPanel-এ সেগুলো চালানোর উপায় এটাই।
+
+<Aside type="caution" title="v0.1.0-এর পরে নতুন">
+Service app আছে main repository-র `dev` branch-এ, আর আসবে **পরের release-এ**। v0.1.0-এর panel-এ
+**অ্যাপের ধরন** (App type)-এ এখনো **সার্ভিস** (Service) নেই।
+</Aside>
+
+## শুরু করার আগে
+
+- **আপনি admin।** শুধু admin-রা service app সেট আপ করেন আর বদলান, নিজের জন্য বা একজন customer-এর জন্য।
+  Service app server-এ একটা command চালায়, তাই customer বা reseller নিজে এটা লিখতে পারেন না; তাঁদের জন্য বানানো
+  app customer-রা চালু, বন্ধ, restart আর build করতে পারেন (দেখুন [কে কী করতে পারেন](#who-can-do-what))।
+- **যেখান থেকে চলবে, server-এ এমন একটা website।** এটা app-এর একই মালিকের হতে হবে: নিজের জন্য হলে আপনার
+  নিজের কোনো website, customer-এর জন্য হলে সেই customer-এর কোনো website। একটা static website-ই যথেষ্ট; দেখুন
+  [Website](/guides/websites/websites/)।
+- **App-এর file ওই website-এ**, তার home folder `/home/<account>/`-এর কোনো folder-এ, যেমন
+  `/home/<account>/shop`। File manager, SFTP বা FTP দিয়ে upload করুন। Folder-এ Git deploy এখনো নেই।
+- **Domain চাইলে**, তার DNS server-এর দিকে দিন, যেকোনো [app](/guides/apps/docker-apps/#domain-and-free-https)-এর মতো।
+
+## একটা service app বানান
+
+<Steps>
+
+1. **অ্যাপ** (Apps) খুলে **অ্যাপ যোগ করুন** (Add app)-এ click করুন। **অ্যাপের ধরন** (App type)-এ **সার্ভিস**
+   (Service) বেছে নিন: "ওয়েবসাইটের ফোল্ডার থেকে একটি কমান্ড: Node.js, Go বা অন্য প্রোগ্রাম, কিংবা ওয়ার্কার।"
+
+2. একটা **নাম** (Name) দিন (2 থেকে 32টা ছোট হাতের অক্ষর, সংখ্যা আর ড্যাশ), server বেছে নিন, আর **কার জন্য**
+   (For)-এ নিজেকে (**অ্যাডমিনদের (কোনো প্যাকেজ নয়)**) অথবা যে customer-এর জন্য, তাঁকে বেছে নিন।
+
+3. **ওয়েবসাইট** (Website) বেছে নিন। "অ্যাপটি এই ওয়েবসাইটের ফোল্ডার থেকে, এর অ্যাকাউন্ট হিসেবে চলে।" এই
+   server-এ শুধু **কার জন্য**-এ বাছা মালিকের website-গুলোই তালিকায় আসে। একটাও না থাকলে panel বলে "এই সার্ভারে
+   এই মালিকের কোনো ওয়েবসাইট এখনো নেই। আগে একটি যোগ করুন; অ্যাপের ফাইল সেখানেই থাকে।"
+
+4. Website-এর ভেতরের **ফোল্ডার** (Folder) দিন: যেমন `/home/<account>/shop`-এর জন্য `shop`, বা `apps/api`।
+   Home folder-এই চালাতে হলে খালি রাখুন। App চালু হওয়ার সময় folder-টা থাকতে হবে।
+
+5. **রানটাইম** (Runtime) বেছে নিন:
+   - **Node.js 26**, **24** বা **22**: কোনো app-এর প্রথম দরকার হলে ekPanel এই Node.js npm, pnpm আর Yarn-সহ
+     install করে (দেখুন [Node.js](#nodejs))।
+   - **নেই (প্রোগ্রাম বা স্ক্রিপ্ট)** (None): "Go ও অন্য প্রোগ্রাম এবং PHP বা Python স্ক্রিপ্টের জন্য: সার্ভারের
+     নিজের প্রোগ্রামগুলো PATH-এ থাকে।" যেমন `php8.4 artisan horizon` বা `./api`।
+
+6. **চালু করার কমান্ড** (Start command) দিন, এক লাইনে। এটা folder-এ `/bin/sh` দিয়ে চলে, যেমন `pnpm start`,
+   `node server.js` বা `./api`। এটাকে চলতে থাকতে হবে, background-এ কিছু চালু করে বেরিয়ে গেলে চলবে না: থেমে গেলেই
+   ekPanel এটা আবার চালু করে।
+
+7. চাইলে একটা **বিল্ড কমান্ড** (Build command) দিন, যেমন `pnpm install --frozen-lockfile && pnpm build`। এটা
+   শুধু **বিল্ড** (Build) চাপলেই চলে (দেখুন [বিল্ড](#build))।
+
+8. App যদি কোনো port-এ সাড়া দেয় (একটা website বা API), **একটি পোর্টে শোনে** (Listens on a port) চালু করুন।
+   Worker-এর জন্য বন্ধ রাখুন। তারপর হয় **পোর্ট** (Port) খালি রাখুন (**ekPanel বেছে নেবে**), নয়তো program
+   যে port-এ চলতে চায় সেটা দিন (দেখুন [Port](#ports))।
+
+9. চাইলে একটা **ডোমেইন** (Domain) দিন আর **SSL সার্টিফিকেট (HTTPS)** বেছে নিন। Domain দিতে হলে **একটি পোর্টে
+   শোনে** চালু থাকতে হবে।
+
+10. App-এর দরকার হলে **এনভায়রনমেন্ট ভ্যারিয়েবল** যোগ করুন, আর **সীমা আর অন্যান্য সেটিং**-এর নিচে memory আর
+    CPU limit দিন (নিচে দেখুন)।
+
+11. **অ্যাপ তৈরি করুন** (Create app)-এ click করুন। কোনো Node.js version প্রথমবার চালু হলে সেটা download হয়, এতে
+    মোটামুটি এক মিনিট লাগে। তারপর app-এর পাতায় app চলছে দেখায়।
+
+</Steps>
+
+একই **folder** থেকে একাধিক service app চলতে পারে, প্রত্যেকটার নিজের start command, port আর domain-সহ: যেমন একটা
+monorepo-র admin, portal আর storefront।
+
+## উদাহরণ
+
+<Tabs>
+<TabItem label="Next.js">
+
+| Field | কী দেবেন |
+| --- | --- |
+| **ফোল্ডার** | `shop` |
+| **রানটাইম** | Node.js 24 |
+| **চালু করার কমান্ড** | `pnpm start` |
+| **বিল্ড কমান্ড** | `pnpm install --frozen-lockfile && pnpm build` |
+| **একটি পোর্টে শোনে** | চালু, **পোর্ট** খালি |
+| **ডোমেইন** | `shop.example.com` |
+
+Project-টা upload করুন (`node_modules` আর `.next` ছাড়া), **অ্যাপ তৈরি করুন**-এ click করুন, তারপর **বিল্ড**।
+`next start` সেই port-এ শোনে যেটা `PORT`-এ আছে, আর `PORT` ekPanel-ই দেয়।
+
+Monorepo হলে একই folder থেকে প্রতিটা অংশের জন্য একটা করে app বানান, `pnpm --filter admin start` আর
+`pnpm --filter storefront start`-এর মতো start command দিয়ে, প্রত্যেকটার নিজের domain-সহ।
+
+</TabItem>
+<TabItem label="Go binary">
+
+| Field | কী দেবেন |
+| --- | --- |
+| **ফোল্ডার** | `api` |
+| **রানটাইম** | নেই (প্রোগ্রাম বা স্ক্রিপ্ট) |
+| **চালু করার কমান্ড** | `./api` |
+| **একটি পোর্টে শোনে** | চালু, **পোর্ট** `4007` |
+| **ডোমেইন** | `api.example.com` |
+
+Linux (amd64 বা arm64)-এর জন্য build করা binary upload করুন আর সেটাকে executable করুন (যেমন SFTP দিয়ে
+`chmod +x api`)। এটা `PORT` যা-ই বলুক, port 4007-এই শোনে, তাই port-টা দেওয়া হয়েছে।
+
+</TabItem>
+<TabItem label="Laravel queue worker">
+
+| Field | কী দেবেন |
+| --- | --- |
+| **ফোল্ডার** | `public_html` (যেখানে `artisan` আছে, [PHP app installer](/guides/websites/php-apps/) দিয়ে বানানো Laravel-এর ক্ষেত্রে) |
+| **রানটাইম** | নেই (প্রোগ্রাম বা স্ক্রিপ্ট) |
+| **চালু করার কমান্ড** | `php8.4 artisan horizon` |
+| **একটি পোর্টে শোনে** | বন্ধ |
+
+Worker-এর কোনো port বা domain নেই। Website-এর PHP version ব্যবহার করুন, যেমন `php8.4`। Horizon না থাকলে
+`php8.4 artisan queue:work`-ও একইভাবে চলে।
+
+</TabItem>
+<TabItem label="Fixed port-এ Node.js">
+
+| Field | কী দেবেন |
+| --- | --- |
+| **ফোল্ডার** | `chat` |
+| **রানটাইম** | Node.js 22 |
+| **চালু করার কমান্ড** | `node server.js` |
+| **একটি পোর্টে শোনে** | চালু, **পোর্ট** `3000` |
+
+এমন program-এর জন্য, যা সবসময় নিজের port-এই শোনে আর `PORT` পড়ে না।
+
+</TabItem>
+</Tabs>
+
+## Port
+
+- **পোর্ট খালি রাখলে** ekPanel 20000 থেকে 29999-এর মধ্যে একটা খালি port বেছে নেয়, আর program-কে সেটা `PORT`
+  variable হিসেবে দেয়। App-এর পাতায় এটা **পোর্ট**-এর নিচে দেখায়, যেমন `127.0.0.1:20004 (PORT)`। বেশিরভাগ
+  Node.js framework `PORT` পড়ে।
+- **Port দিন** (1024 থেকে 65535) শুধু তখন, যখন program নিজের port-এই চলতে চায়। Server-এর অন্য কোনো app এটা
+  ব্যবহার করতে পারবে না: নইলে "এই সার্ভারে অন্য একটি অ্যাপ এই পোর্ট ব্যবহার করে।"
+- Domain থাকলে web server (Caddy) request-গুলো ওই port-এ `127.0.0.1`-এ পাঠিয়ে দেয়, free HTTPS-সহ,
+  [যেকোনো app](/guides/apps/docker-apps/#domain-and-free-https)-এর মতো।
+
+<Aside type="caution">
+আপনার দেওয়া port ekPanel শুধু তার অন্য app-গুলোর সাথে মিলিয়ে দেখে, server-এর অন্য program-এর সাথে নয় (3306-এ
+MariaDB, panel-এর server-এ 8080-এ panel, ইত্যাদি)। এমন port বেছে নিন, যা আর কেউ ব্যবহার করে না।
+
+Docker app-এর মতো নয়, service app-এর program নিজেই ঠিক করে কোন address-এ শুনবে। অনেকে সব address-এ শোনে,
+তাই firewall আটকে না দিলে বাইরে থেকে তাদের port-এ পৌঁছানো যায়। [Firewall](/guides/security/firewall/) চালু করুন
+(এটা default-ভাবে incoming connection আটকায়), অথবা program-কে `127.0.0.1`-এ শুনতে দিন।
+</Aside>
+
+## Environment variable
+
+`KEY=value` লাইন দিন, [অন্য app](/guides/apps/docker-apps/#environment-variables)-এর মতো। এগুলো app আর তার build
+দুটোই পায়। Value program-এর কাছে পৌঁছায় **ঠিক যেমন লেখা হয়েছে তেমনই**, quote, `$` আর `%`-সহ।
+
+ekPanel নিজেও `HOME` (website-এর home folder), `PATH` আর, port থাকা app-এর জন্য, `PORT` দেয়। Server-এ variable-গুলো
+রাখা থাকে `/srv/ekpanel/apps/<name>/env`-এ, যা শুধু root পড়তে পারে।
+
+## বিল্ড
+
+App-এর build command থাকলে তার পাতায় একটা **বিল্ড** (Build) button আর একটা **বিল্ড** card থাকে। **বিল্ড** চাপলে:
+
+1. build command চলে "অ্যাপ যেভাবে চলে সেভাবেই, এর ফোল্ডারে": website-এর account হিসেবে, app-এর মতোই একই runtime,
+   variable, limit আর sandbox-এ;
+2. card-এ এর অবস্থা দেখায় (**এখনো বিল্ড হয়নি**, **বিল্ড হচ্ছে…**, **বিল্ড হয়েছে** বা **ব্যর্থ**), আর শেষ হলে এর
+   output (শেষ 256 KB);
+3. build ঠিকঠাক হলে app চলছে থাকলে সেটা restart হয়। Build ব্যর্থ হলে app যেমন ছিল তেমনই থাকে।
+
+30 মিনিটের বেশি সময় নেওয়া build থামিয়ে দেওয়া হয়, আর সেটা ব্যর্থ হিসেবে গোনা হয়। একটা app-এর একবারে একটাই build
+চলে ("একটি বিল্ড এখন চলছে।")। Build একটা task হিসেবেও দেখায়, "`<name>` বিল্ড", আর audit log-এ লেখা হয় "অ্যাপ বিল্ড শুরু"।
+
+নতুন code release করতে: বদলানো file upload করুন, তারপর **বিল্ড**-এ click করুন (কিছু build করার না থাকলে
+**রিস্টার্ট**)। **ইমেজ আপডেট** (Update image) এখানে খাটে না: "সার্ভিস অ্যাপের কোনো ইমেজ নেই; নতুন ফাইল আপলোড করে
+বিল্ড করুন।"
+
+## Node.js
+
+কোনো app-এর প্রথমবার একটা Node.js version দরকার হলে server:
+
+- `nodejs.org` থেকে ওই line-এর (26, 24 বা 22) সবচেয়ে নতুন release download করে, Linux amd64 বা arm64-এর জন্য;
+- Node.js project এর সাথে যে SHA-256 checksum publish করে, তার সাথে এটা মিলিয়ে দেখে;
+- npm দিয়ে pnpm আর Yarn যোগ করে, কারণ Node.js এখন আর এগুলো সাথে আনে না (version 25-এ Corepack বাদ গেছে);
+- এটা রাখে `/usr/local/lib/ekpanel/node/<major>`-এ, যেমন `/usr/local/lib/ekpanel/node/24`, server-এ ওই version
+  ব্যবহার করা সব app মিলে।
+
+এতে মোটামুটি এক মিনিট লাগে। ওই Node.js-এর `bin` folder app-এর `PATH`-এ সবার আগে থাকে, তাই start আর build command-এ
+`node`, `npm`, `npx`, `pnpm` আর `yarn` কাজ করে।
+
+## App-এর পাতা
+
+| Button বা section | কী করে |
+| --- | --- |
+| **চালু করুন** / **বন্ধ করুন** (Start / Stop) | Program বন্ধ করে, বা আবার চালু করে। বন্ধ করা app বন্ধই থাকে, server restart হলেও |
+| **রিস্টার্ট** (Restart) | Program restart করে। বন্ধ থাকা অবস্থায় পাওয়া যায় না |
+| **বিল্ড** (Build) | Build command চালায় (শুধু app-এর build command থাকলে) |
+| তথ্য | **ওয়েবসাইট**, **ফোল্ডার**, **যে হিসেবে চলে** (Runs as: website-এর account আর unit, `ekpanel-app-<name>.service`), **রানটাইম** আর **পোর্ট** |
+| **প্রসেস** (Process) | Program-এর অবস্থা (running, restarting, exited), কখন থেকে চলছে, কতবার restart হয়েছে, আর তার memory |
+| **লগ** (Logs) | Program-এর output (systemd-এর journal থেকে), শেষ 100 থেকে 5,000 লাইন |
+| **সেটিং** (Settings) | ওপরের সবকিছু বদলান; **সেভ করে প্রয়োগ করুন**। শুধু admin |
+
+যে program থেমে যায়, সেটা 3 সেকেন্ড পর আবার চালু হয়। ekPanel website-এর মতোই প্রতিটা app নিয়মিত check করে
+(দেখুন [Desired state](/concepts/desired-state/))।
+
+## Sandbox
+
+Service app চলে website-এর নিজের Linux account হিসেবে, কিন্তু ওই account সাধারণত যা পায়, তার চেয়েও কম নিয়ে:
+
+- **কোনো privilege নেই:** root নেই, কোনো capability নেই, আর কিছু পেতেও পারে না (`NoNewPrivileges`)।
+- **System তার কাছে read-only।** এটা শুধু নিজের website-এর home folder-এ লিখতে পারে।
+- **এটা শুধু নিজের home folder দেখে।** অন্য website-এর home folder এর কাছে লুকানো, একই মালিকের হলেও।
+- **নিজস্ব `/tmp`**, আর কোনো device-এ access নেই।
+- **Limit:** customer-এর হলে এটা চলে customer-এর
+  [slice](/guides/admin/customers/#how-memory-and-cpu-limits-are-enforced)-এর ভেতরে, তিনি যা কিছু চালান সব মিলিয়ে তাঁর
+  package-এর memory আর CPU নিয়ে। তার ওপর থাকে **সীমা আর অন্যান্য সেটিং**-এর নিচে app-এর নিজের **মেমরির সীমা (MB)**
+  আর **CPU-র সীমা (কোর)**। অনুমতির চেয়ে বেশি memory লাগলে kernel এটা থামিয়ে দেয়, আর ekPanel আবার চালু করে।
+
+## কে কী করতে পারেন
+
+| | Admin | Customer |
+| --- | --- | --- |
+| Service app বানানো, তার setting বদলানো | হ্যাঁ, নিজের জন্য, বা একজন customer-এর জন্য তাঁর কোনো website থেকে | না: "শুধু অ্যাডমিনিস্ট্রেটর সার্ভিস অ্যাপ তৈরি ও পরিবর্তন করেন।" |
+| দেখা, চালু, বন্ধ, restart, build, log পড়া | হ্যাঁ | হ্যাঁ, নিজেরগুলো |
+| মুছে ফেলা | হ্যাঁ | হ্যাঁ, নিজেরগুলো |
+
+Customer-এর একটা service app তাঁর [package](/guides/admin/customers/#package-limits)-এ একটা app হিসেবে গোনা হয়।
+Reseller-রা service app সেট আপ করতে পারেন না; তাঁদের customer-দের জন্য admin এটা করে দেন।
+
+**মালিক বদলানো:** service app তার website-এর মালিকের। Website-এর
+[মালিক বদলালে](/guides/admin/customers/#change-the-owner) তার service app-গুলোও সাথে যায়। একটা service app আলাদাভাবে
+অন্য কাউকে দেওয়া যায় না: "সার্ভিস অ্যাপ তার ওয়েবসাইটের মালিকের; বরং ওয়েবসাইটের মালিক বদলান।"
+
+**Suspend করা:** একজন [customer suspend করলে](/guides/admin/customers/#suspend-a-customer) তাঁর service app-গুলো বন্ধ
+হয়ে যায়, আর unsuspend করলে আবার চালু হয়।
+
+## Service app মুছে ফেলা
+
+[যেকোনো app](/guides/apps/docker-apps/#deleting-an-app)-এর মতোই মুছুন: **এই অ্যাপ মুছে ফেলুন** (Delete this app),
+তারপর **অ্যাপ মুছুন** (Delete app)। এতে app থামে, আর তার systemd unit, তার variable (`/srv/ekpanel/apps/<name>`) আর তার
+domain মুছে যায়। **File-গুলো website-এই থেকে যায়**: আর দরকার না হলে file manager দিয়ে মুছে ফেলুন। Dialog-এও
+এ কথা লেখা থাকে, আর service app-এর জন্য **এর সব ডেটাও মুছে ফেলুন** বক্সটি থাকে না, কারণ তার file-গুলো website-এর।
+
+## Limit আর যা এখনো নেই
+
+- **এখনো সরানো যায় না।** Service app [অন্য server-এ সরানো](/guides/apps/move/) যায় না: "সার্ভিস অ্যাপ নিজের
+  ওয়েবসাইটের ফোল্ডার থেকে চলে, তাই এখনো অন্য সার্ভারে সরানো যায় না।" তার website-ও না, আর
+  ([Customer সরান](/guides/admin/move-customer/) দিয়ে) ওই server-এ তার মালিকের জিনিসপত্রও না।
+- **Service app যে website থেকে চলে, সেটা থেকে যায়।** সেটা [সরানো](/guides/websites/move/) বা
+  [মোছা](/guides/websites/websites/#delete-a-website) যায় না: "এই ওয়েবসাইটের ফোল্ডার থেকে সার্ভিস অ্যাপ চলে। আগে সেগুলো
+  মুছুন, বা তাদের জন্য অন্য ওয়েবসাইট বেছে নিন।"
+- **নিজের কোনো cron job নেই:** "সার্ভিস অ্যাপের নিজের কোনো ক্রন জব নেই। এর ওয়েবসাইটে যোগ করুন, শুরুতে cd দিয়ে অ্যাপের
+  ফোল্ডারে গিয়ে।" Website-এর [cron job](/guides/websites/cron/) একই account হিসেবে চলে। সেটা শুরু হয় `public_html`-এ, তাই আগে
+  app-এর folder-এ যান, আর Node.js-কে তার পুরো path দিয়ে ডাকুন, যেমন
+  `cd /home/<account>/shop && /usr/local/lib/ekpanel/node/24/bin/node scripts/report.js`।
+- **কোনো terminal নেই:** "সার্ভিস অ্যাপের কোনো কন্টেইনার নেই; এর ওয়েবসাইটের ফাইল ব্যবহার করুন।"
+- Folder-এ **Git deploy** এখনো নেই: file upload করুন, তারপর **বিল্ড**।
+- প্রতি app-এ **একটা domain**, তার একটা port-এ।
+- একটা Node.js version একবার install হলে ekPanel সেটাকে তার line-এর নতুন release-এ update করে না।
+- যে program চালু হয়েই বেরিয়ে যায়, তাতেও app চলছে দেখায়। তার **প্রসেস** card "restarting" আর কতবার restart
+  হয়েছে দেখায়, আর **লগ**-এ কারণ থাকে।
+- Project-এর test VM-এ (Ubuntu 24.04) চালিয়ে দেখা হয়েছে: domain, `PORT` আর build-সহ একটা Node.js app, নিজের port-এ
+  একটা Go binary, একটা worker, slice-এর ভেতরে একজন customer-এর app, suspend করা, আর মুছে ফেলা। আসল server-এ এখনো না।
+
+## সমস্যা সমাধান
+
+**App-এর পাতায় দেখাচ্ছে "the folder /home/… does not exist; upload the app there first"।** **ফোল্ডার** ভুল, অথবা
+file এখনো upload হয়নি। Upload করুন, অথবা **সেটিং**-এ folder ঠিক করে **সেভ করে প্রয়োগ করুন**-এ click করুন।
+
+**App বারবার restart হচ্ছে।** **প্রসেস** card "restarting" দেখায় আর restart গোনে। **লগ** খুলুন: program-এর নিজের
+error সেখানে থাকে, যেমন `node_modules` নেই (**বিল্ড**-এ click করুন), কোনো variable নেই, বা port আগে থেকেই ব্যবহার হচ্ছে।
+
+**"এই সার্ভারে অন্য একটি অ্যাপ এই পোর্ট ব্যবহার করে।"** (`port_taken`) অন্য port বেছে নিন, অথবা **পোর্ট** খালি রাখুন,
+যাতে ekPanel একটা খালি port বেছে নিয়ে `PORT` হিসেবে দেয়।
+
+**Domain-এ error আসছে (502)।** Program app-এর port-এ শুনছে না। দেখুন program `PORT` পড়ে কিনা, বা **পোর্ট**-এ সেই
+port-টাই আছে কিনা যেটা program চায়, আর **লগ** দেখুন।
+
+**Build ব্যর্থ হচ্ছে।** **বিল্ড** card output আর "The build failed (exit code …)" দেখায়। Memory শেষ হয়ে যাওয়া build-এর
+জন্য বেশি **মেমরির সীমা (MB)** লাগবে, বা customer-এর হলে বড় package।
+
+## সম্পর্কিত
+
+- [Docker app](/guides/apps/docker-apps/): Domain, variable আর limit একইভাবে কাজ করে।
+- [Website](/guides/websites/websites/): যে website থেকে service app চলে।
+- [File, SFTP আর FTP](/guides/websites/files/): App-এর code upload করুন।
+- [Cron job](/guides/websites/cron/): Website-এর নির্ধারিত job, একই account-এ।
+- [Customer আর package](/guides/admin/customers/): Customer-দের app-এর limit।

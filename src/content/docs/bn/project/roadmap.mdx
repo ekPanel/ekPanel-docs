@@ -17,7 +17,9 @@ host থেকে একটা একটা করে website, তার file-�
 দিয়ে। 4e শুরু হয়েছে: এর প্রথম অংশ, account-এর নিরাপত্তা (two-factor sign-in-এর recovery code, কারও
 two-factor sign-in reset করা, sign in থাকা device-এর তালিকা, আর passkey), শেষ হয়েছে আর আসবে পরের release-এ, এর
 দ্বিতীয় অংশটাও তাই: customer suspend করা, website আর অন্য জিনিসের মালিক বদলানো, package-এ bandwidth limit, আর ব্যর্থ
-cron job-এর alert, এর তৃতীয় অংশ: reseller, আর চতুর্থ অংশ: white-label branding। এরপর sub-user।
+cron job-এর alert, এর তৃতীয় অংশ: reseller, আর চতুর্থ অংশ: white-label branding। Sub-user-এর আগে আসছে 4h, একটা
+aaPanel server সেখানেই নিয়ে নেওয়া; এর প্রথম অংশ, [service app](/guides/apps/service-apps/), শেষ হয়েছে আর আসবে পরের
+release-এ।
 প্রতিটা সিদ্ধান্ত আর test-সহ পুরো plan আছে main repository-র
 [`PLAN.md`](https://github.com/ekPanel/ekpanel/blob/HEAD/PLAN.md)-এ।
 
@@ -78,6 +80,7 @@ script-সহ `install.sh`।
 
 ৯ নভেম্বর ২০২৬ তারিখে ঠিক করা হয়েছে। অংশগুলো এই ক্রমে আসবে, প্রতিটা phase 3-এর মতো VM-এ test করা হবে।
 Billing আসবে সবার শেষে, কারণ এটা API token (4b) আর reseller-এর (4e) ওপর নির্ভর করে।
+১৪ নভেম্বর ২০২৬ তারিখে 4h (একটা aaPanel server সেখানেই নিয়ে নেওয়া) sub-user (4e-5), 4f আর 4g-এর আগে আনা হয়েছে।
 
 ### 4a. Release আর update <Badge text="শেষ" variant="success" />
 
@@ -213,9 +216,31 @@ host-গুলোর মতো করে বানানো backup দিয়�
     website-এর পাশে serve হওয়া, reseller-এর domain-এ sign in, reseller-এর branding তুলে নিয়ে আবার দেওয়া, আর installer-এর
     Caddyfile আগে থেকেই serve করে এমন domain
 
-বাকি আছে:
+বাকি আছে, 4h-এর পরে:
 
 - বাছাই করা permission-সহ sub-user (4e-5)
+
+### 4h. একটা aaPanel server সেখানেই নিয়ে নেওয়া <Badge text="আংশিক শেষ" variant="caution" />
+
+১৪ নভেম্বর ২০২৬ তারিখে ঠিক করা হয়েছে: একটা আসল aaPanel server একই machine-এ ekPanel-এ আসবে, তাই ekPanel আগে
+এমন server-এ যা যা থাকে সব চালাতে শিখবে (PHP আর Node.js site, Go program, worker, proxy site, Docker, database),
+তারপর server-টা নিয়ে নেবে। প্রতিটা অংশ VM-এ test করা হয়।
+
+- [Service app](/guides/apps/service-apps/) (4h-1) <Badge text="শেষ" variant="success" />: একটা website-এর folder
+  থেকে, website-এর account হিসেবে, systemd-এর চালানো একটা command: Node.js 26, 24 বা 22 (nodejs.org থেকে install
+  করা, check করা, pnpm আর Yarn-সহ), Go আর অন্য program, আর worker। ekPanel-এর বেছে নেওয়া একটা port (`PORT`
+  হিসেবে) বা program যেটা চায় সেটা, একটা domain, চাইলেই চালানো যায় এমন একটা build command, আর মালিকের limit-এর
+  ভেতরে একটা sandbox। Admin-রা এগুলো সেট আপ করেন। `dev` branch-এ শেষ; আসবে **পরের release-এ**। VM-এ চালিয়ে দেখা:
+  domain আর build-সহ একটা Node.js app, নিজের port-এ একটা Go binary, একটা worker, আর slice-এর ভেতরে একজন
+  customer-এর app, যা তিনি suspend থাকার সময় বন্ধ ছিল
+- Proxy site, DNS-01 certificate-সহ wildcard domain, আর protocol, port range ও source address-সহ firewall rule (4h-2)
+- আগে থেকে যা চলছে তা নিজের হাতে নেওয়া (4h-3): database আর user-সহ একটা MariaDB, MySQL বা PostgreSQL server,
+  Compose project আর container, আর Redis
+- Google Drive-এ backup (4h-4)
+- aaPanel নিয়ে নেওয়া (4h-5): একই server-এ aaPanel-এর নিজের data পড়ে, কী করবে তা দেখায় (আগে একটা dry run),
+  folder rename করে সরায়, site ধরে ধরে nginx থেকে Caddy-তে যায়, আর aaPanel-এর file হাতে মোছা পর্যন্ত রেখে দেয়
+
+Service app-এর জন্য এখনো নেই: অন্য server-এ সরানো, নিজের cron job, terminal, আর তার folder-এ Git deploy।
 
 ### 4f. Security center
 

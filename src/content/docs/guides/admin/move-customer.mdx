@@ -157,6 +157,9 @@ ekctl api GET tasks/<task id> | jq '.status, .result, .error'
 ## Limits and what is not there yet
 
 - One server at a time: a customer with things on several servers needs one move per server.
+- From the next release, a customer with a [service app](/guides/apps/service-apps/) on the
+  server cannot be moved from it: service apps run from their website's folder and cannot move
+  yet (`service_app_move`). Nothing moves until they are deleted.
 - All the customer's databases on the server go with the first website, whichever website uses
   them.
 - Email domains and mailboxes are not moved. Cron jobs move with their website or app.

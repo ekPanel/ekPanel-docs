@@ -40,7 +40,9 @@ are not supported yet. See [Requirements](/start/requirements/).
 
 **No.** The panel, the agent and websites (static, PHP, WordPress) run without Docker. When you
 add your first Docker app, Git app or catalogue service on a server, the agent installs Docker
-from the distribution's packages there. Servers without apps never get Docker.
+from the distribution's packages there. Servers without such apps never get Docker. From the next
+release, [service apps](/guides/apps/service-apps/) (Node.js, Go and other programs run from a
+website's folder) need no Docker either.
 
 For development you do not need Docker either: `make dev` starts its own embedded PostgreSQL.
 
@@ -92,7 +94,9 @@ ekPanel puts what those panels do into one:
 - **Classic web hosting**, like cPanel and aaPanel: PHP websites with versions side by side, a
   file manager, SFTP and FTP, databases, email, DNS, WordPress tools, backups.
 - **App deployment**, like Coolify: Docker images, Compose files, Git deploys with zero-downtime
-  releases, rollbacks and pull request previews, and a catalogue of one-click services.
+  releases, rollbacks and pull request previews, and a catalogue of one-click services. From the
+  next release also [service apps](/guides/apps/service-apps/): Node.js, Go and other programs
+  run from a website's folder, like aaPanel's Node and Go projects.
 
 Other differences:
 

@@ -122,7 +122,7 @@ segment of the path: `/sites/{id}/files` belongs to `sites`.
 | `read` | Every `GET` its owner may see, in all the areas below. Changes nothing. | all of them |
 | `sites` | Websites, WordPress, PHP apps, PHP versions, cron jobs, and moving or rebuilding websites | `/sites`, `/wordpress`, `/php-apps`, `/php-versions`, `/cron`, `/moves` |
 | `databases` | Databases and their users, and moving databases | `/databases`, `/moves` |
-| `apps` | Docker and Git apps, deploys, the app catalogue, cron jobs and moving apps | `/apps`, `/catalog`, `/cron`, `/moves` |
+| `apps` | Docker, Git and service apps, deploys and builds, the app catalogue, cron jobs and moving apps | `/apps`, `/catalog`, `/cron`, `/moves` |
 | `dns` | Cloudflare and hosted DNS zones, records, templates, name servers | `/dns` |
 | `mail` | Email domains, mailboxes and forwarders | `/mail` |
 | `backups` | Backup storage, backups and restores | `/backups` |
@@ -236,6 +236,7 @@ What you get back depends on the endpoint:
 | A backup, a restore, a service restart, a PHP extension, a malware scan, a panel update, a [customer move](/guides/admin/move-customer/) | The task, with its `id` | `GET /tasks/{id}` until `status` is `succeeded` or `failed` |
 | A website, database or app (create or change) | The item, with `state` `pending` | `GET /sites/{id}` (or `/databases/{id}`, `/apps/{id}`) until `state` is `active` and `applied_generation` has reached `generation`; `error` means it failed, with the reason in `message` |
 | A Git deploy | The deployment | `GET /apps/{id}/deployments/{did}` until `status` is `live` or `failed` |
+| <Badge text="next release" variant="note" /> A service app's build (`POST /apps/{id}/build`) | A task | `GET /tasks/{id}`, or `GET /apps/{id}` until `build_state` is `ok` or `failed`; the output is in `build_log` |
 | A [website move](/guides/websites/move/) or [rebuild](/guides/websites/rebuild/), [app move](/guides/apps/move/) or [database move](/guides/data/move-database/) | The move, with `phase` `copying` | `GET /sites/{id}/moves` (or `/apps/{id}/moves`, `/databases/{id}/moves`) until the newest move's `phase` is `moved` or `failed`. Removing the old copy (`POST /moves/{id}/cleanup`) answers with a task |
 
 A task looks like this:
@@ -434,6 +435,7 @@ All paths are below `/api/v1`. The full list, with methods and scopes, is the
 | Cloudflare DNS | `/dns/cloudflare`, `/dns/zones` |
 | Built-in DNS | `/dns/hosted`, `/dns/templates` |
 | Apps and Git deploys | `/catalog`, `/apps` (and `/apps/{id}/...` for start, stop, logs, terminal, deployments, previews) |
+| Service apps | <Badge text="next release" variant="note" /> `/apps` with `"kind": "service"` and the fields `site_id`, `directory`, `command`, `build_command`, `runtime` (`"node"` or empty), `runtime_version` (`"26"`, `"24"` or `"22"`), `listens` and `container_port` (a port the program insists on; leave it out and, with `listens` or a domain, the panel picks one). Answers also carry `site_domain`, `site_user`, `build_state` (empty, `running`, `ok` or `failed`), `built_at`, and on `GET /apps/{id}` only, `build_log`. `POST /apps/{id}/build` ("Build app", scope `apps`) runs the build command and answers `202` with a task. Only administrators create or change service apps (`403 service_not_allowed`); customers may start, stop, restart, build and delete their own. Errors: `site_required`, `site_not_found`, `site_other_owner`, `invalid_directory`, `invalid_runtime`, `invalid_command`, `409 port_taken`, `no_build_command`, `409 build_running`, `409 service_app_update`, `service_app_terminal`, `409 service_app_move`, `service_app_cron`, `409 site_has_service_apps` (moving or deleting a website they run from), `409 service_app_owner` (changing owners). See [Service apps](/guides/apps/service-apps/). |
 | Email | `/mail/servers`, `/mail/domains`, `/mail/mailboxes`, `/mail/forwarders` |
 | Cron jobs | `/cron` |
 | Servers and tasks (read) | `GET /servers`, `GET /tasks`, `GET /tasks/{id}` |

@@ -39,6 +39,7 @@ TCP 80, 443 আর 22 খুলুন, আর panel-এর server-এ TCP 7443�
 | --- | --- | --- | --- | --- |
 | 3306 | TCP | MariaDB | Server-এ MariaDB database থাকলে | শুধু local connection। |
 | 20000–29999 | TCP | Docker app | Docker আর Git app | শুধু `127.0.0.1`-এ publish করা হয়; Caddy app-এর domain-কে এখানে পাঠায়। Zero-downtime release-এর জন্য Git app পরপর দুটো port নেয়। |
+| 20000–29999, বা আপনার বেছে নেওয়া port (1024–65535) | TCP | Service app | Port-এ শোনে এমন [service app](/guides/apps/service-apps/) (পরের release) | ekPanel বেছে নিয়ে `PORT` হিসেবে দেয়, অথবা program যে port চায় সেটা, server-এর app-গুলোর মধ্যে অনন্য। Caddy app-এর domain-কে ওই port-এ `127.0.0.1`-এ পাঠায়। কোন address-এ শুনবে তা program নিজেই ঠিক করে, তাই [firewall](/guides/security/firewall/) চালু রাখুন। |
 | 25 | TCP | Stalwart (mail) | Email চালু থাকলে | আসা mail (SMTP)। |
 | 465 | TCP | Stalwart | Email চালু থাকলে | Mail app থেকে mail পাঠানো, শুরু থেকেই TLS। |
 | 587 | TCP | Stalwart | Email চালু থাকলে | Mail app থেকে mail পাঠানো, STARTTLS। |
@@ -101,6 +102,7 @@ Installer নিজে 80, 443 আর 7443-এর rule যোগ করে শ�
 | `/var/lib/ekpanel-agent/` | Agent-এর নিজের state (কী কী বানিয়েছে, firewall আর traffic state)। |
 | `/etc/ekpanel/tls/` | `--domain` ছাড়া install করলে panel-এর self-signed certificate। |
 | `/usr/local/lib/ekpanel/` | Agent যেসব tool download করে আর check করে: WP-CLI, Railpack, Stalwart। |
+| `/usr/local/lib/ekpanel/node/<major>` | পরের release থেকে: pnpm আর Yarn-সহ একটা Node.js version (26, 24 বা 22), [service app](/guides/apps/service-apps/#nodejs)-এর জন্য, কোনো app-এর প্রথম দরকার হলে install হয়। |
 | `/usr/local/bin/ekpanel.prev`, `/usr/local/bin/ekpanel-agent.prev` | আগের program, ফিরে যাওয়ার জন্য একটা [update](/start/upgrade/) বা installer রেখে দেয়। |
 | `/usr/local/bin/ekpanel.failed`, `/usr/local/bin/ekpanel-agent.failed` | Update-এর পরে চালু হয়নি এমন নতুন program, যার জায়গায় আগেরটা ফিরিয়ে আনা হয়েছে। দেখার জন্য রাখা থাকে। |
 | `/var/backups/ekpanel/ekpanel-db-<version>-<time>.dump` | Panel-এর প্রতিটা update-এর আগে নেওয়া panel-এর database-এর কপি (`pg_dump -Fc`)। সবচেয়ে নতুন তিনটা রাখা হয়। শুধু panel-এর server-এ। |
@@ -137,7 +139,8 @@ Installer নিজে 80, 443 আর 7443-এর rule যোগ করে শ�
 
 | Path | এটা কী |
 | --- | --- |
-| `/srv/ekpanel/apps/<name>` | একটা Docker app-এর Compose project। শুধু root। |
+| `/srv/ekpanel/apps/<name>` | একটা Docker app-এর Compose project। Service app-এর ক্ষেত্রে শুধু তার variable (`env`) আর state। শুধু root। |
+| `/etc/systemd/system/ekpanel-app-<name>.service` | পরের release থেকে: একটা [service app](/guides/apps/service-apps/)-এর systemd unit। Agent লেখে; edit করবেন না। এর log: `journalctl -u ekpanel-app-<name>`। |
 | `/srv/ekpanel/builds` | Git deploy-এর build। |
 | `/var/backups/ekpanel` | Server-এর নিজের disk-এ রাখা backup (প্রতিটা backup location-এর জন্য একটা folder), আর panel-এর server-এ update-এর আগে নেওয়া database-এর কপি। শুধু root (mode `0700`)। |
 | `/etc/ekpanel/backup/` | Backup setting, encryption key আর S3 key। শুধু root। |

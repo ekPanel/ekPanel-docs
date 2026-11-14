@@ -17,8 +17,8 @@ Everything on this page is in v0.1.0, the first release, except
 customers to another server, rebuilding a website from a backup, and importing from cPanel,
 website archives and Coolify (under [Many servers](#many-servers)), recovery codes,
 passkeys and the list of signed-in devices (under [Security](#security)), and suspending
-customers, changing owners, bandwidth limits, alerts for failed cron jobs, resellers and
-branding, which come with the next release. You can
+customers, changing owners, bandwidth limits, alerts for failed cron jobs, resellers,
+branding and [service apps](#service-apps), which come with the next release. You can
 [install it](/start/install/) with one command.
 </Aside>
 
@@ -130,6 +130,21 @@ branding, which come with the next release. You can
 - A preview app for each pull request at its own address, removed when the pull request
   closes. Pull requests from forks are never previewed.
 - Private repositories use a deploy key that ekPanel makes.
+
+## Service apps
+
+<Badge text="next release" variant="note" /> [Service apps guide](/guides/apps/service-apps/)
+
+- Run a command from a website's folder as a systemd service, as the website's account, without
+  Docker: Node.js 26, 24 or 22 (installed by ekPanel from nodejs.org, checked, with pnpm and
+  Yarn), Go and other programs, and workers such as Laravel queue runners.
+- A port picked by ekPanel and passed as `PORT`, or the one the program insists on; a domain with
+  free HTTPS; variables passed exactly as typed.
+- A build command run on request, with its output on the app page, then a restart.
+- A sandbox: no privileges, the system read-only, only its own website's home folder visible,
+  inside the owner's memory and CPU limits.
+- Administrators set them up; customers start, stop, restart and build their own and read their
+  logs.
 
 ## Web terminal
 
@@ -349,6 +364,7 @@ These are planned for phase 4 of the [roadmap](/project/roadmap/). None of them 
 | Sub-users | Sub-users with chosen permissions. Resellers and white-label come with the next release |
 | Security center | A web application firewall (Coraza with the OWASP Core Rule Set), rate limiting, fail2ban-style blocking for other services |
 | Billing | Modules for WHMCS, Blesta and Paymenter; maybe built-in billing later |
+| Taking over an aaPanel server | Proxy sites, wildcard domains, firewall rules with port ranges and sources, adopting database servers and Compose projects that already run, backups to Google Drive, and turning an aaPanel server into an ekPanel server in place |
 
 Smaller things also still missing: a database browser and import/export, restoring a single
 file or downloading a backup, and wildcard certificates (DNS-01). Game servers come after that,

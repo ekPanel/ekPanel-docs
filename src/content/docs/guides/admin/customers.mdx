@@ -176,6 +176,8 @@ it:
   the slice.
 - **Docker apps and catalogue services**: every container gets the slice as its cgroup parent.
 - **Git builds**: builds run in the slice too.
+- **Service apps** (from the next release): each [service app](/guides/apps/service-apps/) and
+  its builds run in the slice, as systemd services of the website's account.
 - **Cron jobs** of their websites and apps.
 
 CPU is given in percent of one core: `1` core in the panel is `CPUQuota=100%`, `0.5` is 50%.
@@ -384,6 +386,10 @@ What changes:
 - **Cron jobs, backups and this month's traffic go with a website or app.** An email domain
   takes its mailboxes and forwarders along. A database does not follow its website: tick it
   too.
+- **Service apps follow their website** (from the next release). A
+  [service app](/guides/apps/service-apps/) always belongs to the owner of the website it runs
+  from, so it cannot be given to anyone else on its own: "A service app belongs to its
+  website's owner; change the website's owner instead."
 - **DNS records follow the owner of the zone.** A customer's zone holds the records ekPanel adds
   for that customer's own websites, apps and email only; an administrators' zone holds
   anyone's. So give a website and its zone together. The name servers are updated afterwards.
@@ -409,6 +415,8 @@ customer, and the package's app limit refused a third app.
 - Set up [backups](/guides/data/backups/), the firewall, server security, email servers and the
   built-in name servers.
 - Run their own Compose files and use public ports for apps.
+- From the next release: set up and change [service apps](/guides/apps/service-apps/), also for
+  a customer. Customers start, stop, restart, build and delete the ones they own.
 - Set the panel's SMTP server and address for [notifications](/guides/admin/notifications/).
 - Read the audit log.
 

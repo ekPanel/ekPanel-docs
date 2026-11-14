@@ -29,8 +29,8 @@ address। Server-এর নিজের আর Cloudflare-এর address সব
 Panel-এ এটা **আপনার অ্যাকাউন্ট → API টোকেন**-এ। দেখুন [API token](/guides/security/api-tokens/)।
 
 **App**: এমন কিছু যা Docker container-এ চলে: একটা Docker image, একটা Compose file, server-এ build করা
-একটা Git repository, বা catalogue-এর একটা service। App একটা domain পেতে পারে, HTTPS-সহ। এটা
-[website](#w)-এর মতো এক জিনিস নয়।
+একটা Git repository, বা catalogue-এর একটা service; অথবা, পরের release থেকে, Docker ছাড়া একটা
+[service app](#s)। App একটা domain পেতে পারে, HTTPS-সহ। এটা [website](#w)-এর মতো এক জিনিস নয়।
 
 **Audit log**: Panel-এ করা প্রতিটা পরিবর্তনের রেকর্ড: কে কী করেছে, কখন আর কোন address থেকে। Database
 এর entry বদলাতে বা মুছতে দেয় না। Panel-এ এটা **অডিট লগ**।
@@ -186,6 +186,10 @@ release-এ। Panel-এ এটা **রিকভারি কোড**। দে
 
 **Scope**: একটা [API token](#a) কী করতে পারে: মালিক যা দেখতে পারেন সব দেখতে `read`, অথবা বদলানোর জন্য একটা অংশ,
 যেমন `sites` বা `dns`। দেখুন [Scope](/reference/api/#scopes)।
+
+**Service app**: Docker ছাড়া একটা app: এমন একটা command, যা systemd একটা website-এর folder থেকে, ওই
+website-এর Linux account হিসেবে, চালু রাখে, যেমন একটা Node.js site, একটা Go program বা একটা queue worker। এর
+unit `ekpanel-app-<name>.service`। পরের release থেকে। দেখুন [Service app](/guides/apps/service-apps/)।
 
 **Server**: ekPanel-এর manage করা একটা Linux machine, যাতে একটা agent আছে। সাধারণত panel-এর নিজের
 server-ই প্রথমটা।

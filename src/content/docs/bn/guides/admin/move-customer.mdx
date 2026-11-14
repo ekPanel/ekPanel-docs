@@ -144,6 +144,9 @@ ekctl api GET tasks/<task id> | jq '.status, .result, .error'
 ## সীমা আর যা এখনো নেই
 
 - একবারে একটা server: কয়েকটা server-এ জিনিস থাকা customer-এর জন্য প্রতি server-এ একবার করে সরাতে হয়।
+- পরের release থেকে, server-এ কোনো [service app](/guides/apps/service-apps/) থাকা customer-কে সেখান থেকে সরানো যায় না:
+  service app তার website-এর folder থেকে চলে আর এখনো সরানো যায় না (`service_app_move`)। সেগুলো মোছা না হওয়া পর্যন্ত
+  কিছুই সরে না।
 - ওই server-এ customer-এর সব database প্রথম website-এর সাথে যায়, যে website-ই সেগুলো ব্যবহার করুক।
 - Email domain আর mailbox সরে না। Cron job তার website বা app-এর সাথে সরে।
 - পুরো সরানোর কোনো overview নেই; প্রতিটা জিনিস তার নিজের সরানো দেখায়।

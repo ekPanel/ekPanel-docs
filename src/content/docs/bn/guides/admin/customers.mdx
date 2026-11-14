@@ -168,6 +168,8 @@ slice** পান (একটা Linux control group, cgroup v2), নাম `ekpa
   slice-এর ভেতরে।
 - **Docker app আর catalogue service**: প্রতিটা container slice-টাকে তার cgroup parent হিসেবে পায়।
 - **Git build**: build-ও slice-এর ভেতরে চলে।
+- **Service app** (পরের release থেকে): প্রতিটা [service app](/guides/apps/service-apps/) আর তার build slice-এর
+  ভেতরে চলে, website-এর account-এর systemd service হিসেবে।
 - তাঁদের website আর app-এর **cron job**।
 
 CPU দেওয়া হয় একটা core-এর শতাংশে: panel-এ `1` core মানে `CPUQuota=100%`, `0.5` মানে 50%।
@@ -363,6 +365,9 @@ client তাঁর website অন্য কারও হাতে দেন, �
   memory আর CPU limit-সহ (admin-দের দিলে কোনো limit নেই)।
 - **Cron job, backup আর এই মাসের traffic website বা app-এর সাথে যায়।** একটা email domain তার mailbox আর forwarder
   সাথে নেয়। Database তার website-এর পেছনে যায় না: সেটাও টিক দিন।
+- **Service app তার website-এর সাথে যায়** (পরের release থেকে)। একটা [service app](/guides/apps/service-apps/)
+  সবসময় সেই website-এর মালিকের, যেখান থেকে এটা চলে, তাই এটা আলাদাভাবে অন্য কাউকে দেওয়া যায় না: "সার্ভিস অ্যাপ
+  তার ওয়েবসাইটের মালিকের; বরং ওয়েবসাইটের মালিক বদলান।"
 - **DNS record zone-এর মালিককে অনুসরণ করে।** একজন customer-এর zone-এ ekPanel শুধু সেই customer-এর নিজের website, app
   আর email-এর record রাখে; admin-দের zone-এ যে কারও। তাই একটা website আর তার zone একসাথে দিন। এরপর name server
   update হয়।
@@ -386,6 +391,8 @@ Audit log "মালিক বদলেছে" লেখে, দেওয়া 
 - [Backup](/guides/data/backups/), firewall, server security, email server আর built-in name server সেট
   করা।
 - নিজের Compose file চালানো আর app-এর জন্য public port ব্যবহার করা।
+- পরের release থেকে: [service app](/guides/apps/service-apps/) সেট আপ করা আর বদলানো, customer-এর জন্যও।
+  Customer-রা নিজেদেরগুলো চালু, বন্ধ, restart, build আর মুছতে পারেন।
 - [Notification](/guides/admin/notifications/)-এর জন্য panel-এর SMTP server আর address সেট করা।
 - Audit log পড়া।
 

@@ -2,7 +2,7 @@
 title: অন্য server-এ সরান
 description: একটা Docker, Compose বা Git app তার data সহ অন্য server-এ সরান, domain সেখানে দিন, আর পুরোনো কপি মুছে ফেলুন।
 sidebar:
-  order: 5
+  order: 6
 ---
 
 import { Steps, Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
@@ -16,6 +16,8 @@ Website-এর পুরোনো কপি চলতে থাকে; কিন
 
 ## শুরু করার আগে
 
+- **এটা একটা Docker, Compose, Git বা catalogue app।** [Service app](/guides/apps/service-apps/) (পরের release থেকে)
+  একটা website-এর folder থেকে চলে, তাই এখনো সরানো যায় না; তার পাতায় **অন্য সার্ভারে সরান** card থাকে না।
 - আপনি **admin**। Customer-রা এটা দেখেন না; app সরাতে হলে তাঁরা আপনাকে বলতে পারেন।
 - কোনো customer-এর app হলে, নতুন server তাঁর package-এ থাকতে হবে (না থাকলে: "গ্রাহকের প্যাকেজে এই সার্ভার নেই। আগে
   প্যাকেজে যোগ করুন।")।
@@ -228,6 +230,7 @@ ekctl api POST moves/<move id>/cleanup
 | "নতুন সার্ভারে এই নামের অ্যাপ আগে থেকেই আছে।" (`app_name_taken`) | নতুন server-এর অন্য app টা মুছে ফেলুন বা নাম বদলান, বা অন্য server-এ সরান। |
 | "এটা সরানো হচ্ছে, বা এর পুরোনো কপি এখনো অন্য সার্ভারে আছে। আগে সরানো শেষ করুন।" (`move_open`) | সরানো শেষ হওয়া পর্যন্ত অপেক্ষা করুন, বা পুরোনো কপি মুছে ফেলুন। |
 | "এটা করার অনুমতি আপনার নেই।" (`forbidden`) | শুধু admin-রা app সরাতে পারেন। |
+| "সার্ভিস অ্যাপ নিজের ওয়েবসাইটের ফোল্ডার থেকে চলে, তাই এখনো অন্য সার্ভারে সরানো যায় না।" (`service_app_move`) | [Service app](/guides/apps/service-apps/) এখনো সরানো যায় না। এটা শুধু API দিয়েই আসে, কারণ panel এর জন্য কোনো move card দেখায় না। |
 
 পুরোনো কপি মোছার সময় উত্তর আসতে পারে "মুছে ফেলার মতো কোনো পুরোনো কপি নেই।" (`move_not_moved`): সরানো ব্যর্থ হয়েছিল, বা
 পুরোনো কপি আগেই মোছা হয়ে গেছে।

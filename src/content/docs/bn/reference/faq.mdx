@@ -40,7 +40,9 @@ support করা হয় না। দেখুন [Requirements](/start/requ
 
 **না।** Panel, agent আর website (static, PHP, WordPress) Docker ছাড়াই চলে। কোনো server-এ আপনার
 প্রথম Docker app, Git app বা catalogue service যোগ করলে agent সেখানে distribution-এর package থেকে
-Docker install করে। যে server-এ app নেই, সেখানে কখনো Docker আসে না।
+Docker install করে। যে server-এ এমন app নেই, সেখানে কখনো Docker আসে না। পরের release থেকে
+[service app](/guides/apps/service-apps/)-এরও (একটা website-এর folder থেকে চালানো Node.js, Go আর অন্য program)
+Docker লাগে না।
 
 Development-এর জন্যও Docker লাগে না: `make dev` নিজের embedded PostgreSQL চালু করে।
 
@@ -91,7 +93,9 @@ UI Arabic-এর মতো ডান-থেকে-বাম ভাষার জ�
 - **Classic web hosting**, cPanel আর aaPanel-এর মতো: পাশাপাশি একাধিক version-সহ PHP website, একটা
   file manager, SFTP আর FTP, database, email, DNS, WordPress tool, backup।
 - **App deployment**, Coolify-এর মতো: Docker image, Compose file, zero-downtime release-সহ Git
-  deploy, rollback আর pull request preview, আর এক-click service-এর একটা catalogue।
+  deploy, rollback আর pull request preview, আর এক-click service-এর একটা catalogue। পরের release থেকে
+  [service app](/guides/apps/service-apps/)-ও: একটা website-এর folder থেকে চালানো Node.js, Go আর অন্য program,
+  aaPanel-এর Node আর Go project-এর মতো।
 
 অন্যান্য পার্থক্য:
 

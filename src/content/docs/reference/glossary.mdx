@@ -28,8 +28,9 @@ limited by its **scopes** (what areas it may read or change). Shown once, can ex
 the panel under **Your account → API tokens**. See [API tokens](/guides/security/api-tokens/).
 
 **App**: Something that runs in Docker containers: a Docker image, a Compose file, a Git repository
-built on the server, or a service from the catalogue. Apps can get a domain with HTTPS. Not
-the same as a [website](#w).
+built on the server, or a service from the catalogue; or, from the next release, a
+[service app](#s) without Docker. Apps can get a domain with HTTPS. Not the same as a
+[website](#w).
 
 **Audit log**: A record of every change made in the panel: who did what, when and from which address. The
 database refuses to change or delete its entries.
@@ -179,6 +180,11 @@ once.
 
 **Scope**: What an [API token](#a) may do: `read` to look at everything its owner can see, or one
 area such as `sites` or `dns` to change it. See [Scopes](/reference/api/#scopes).
+
+**Service app**: An app without Docker: a command that systemd keeps running from a folder of a
+website, as that website's Linux account, such as a Node.js site, a Go program or a queue worker.
+Its unit is `ekpanel-app-<name>.service`. From the next release. See
+[Service apps](/guides/apps/service-apps/).
 
 **Server**: A Linux machine managed by ekPanel, with an agent on it. The panel's own server is usually the
 first one.

@@ -40,6 +40,11 @@ scheduler every minute, a report every Monday. In ekPanel a job belongs to a **w
 For an app, also choose the **Service** to run in. Image apps have one service, `app`; Compose apps
 have one per service in their Compose file.
 
+From the next release, [service apps](/guides/apps/service-apps/) have no cron jobs of their own.
+Add the job to the website they run from:
+it runs as the same account. Change to the app's folder first, and call Node.js by its full path,
+such as `cd /home/<account>/shop && /usr/local/lib/ekpanel/node/24/bin/node scripts/report.js`.
+
 ## Schedules
 
 ### Presets

@@ -2,7 +2,7 @@
 title: Web terminal
 description: Open a root shell on a server, or a shell inside an app's container, in your browser.
 sidebar:
-  order: 4
+  order: 5
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components';
@@ -104,6 +104,8 @@ It does **not** record what was typed or shown. Session recording is not there y
 - A shell as a **website's** own Linux account (for running Composer, WP-CLI or Artisan as the
   site): not yet. Use [SFTP](/guides/websites/files/) or a [cron job](/guides/websites/cron/) for
   now.
+- [Service apps](/guides/apps/service-apps/) (from the next release) have no container, so no
+  **Shell**: "A service app has no container; use its website's files."
 - See the [roadmap](/project/roadmap/).
 
 ## Troubleshooting

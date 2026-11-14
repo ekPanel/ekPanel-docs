@@ -2,7 +2,7 @@
 title: Move to another server
 description: Move a Docker, Compose or Git app with its data to another of your servers, point its domain there, and remove the old copy.
 sidebar:
-  order: 5
+  order: 6
 ---
 
 import { Steps, Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
@@ -18,6 +18,9 @@ from the moment it stops until it runs on the new server and its domain points t
 
 ## Before you start
 
+- **It is a Docker, Compose, Git or catalogue app.** [Service apps](/guides/apps/service-apps/)
+  (from the next release) run from a website's folder and cannot move yet; their page has no
+  **Move to another server** card.
 - You are an **administrator**. Customers do not see this; they can ask you to move an app.
 - For a customer's app, the new server is one their package allows (otherwise: "The customer's
   package does not include this server. Add it to the package first.").
@@ -254,6 +257,7 @@ The panel refuses to start a move with one of these messages:
 | "The target server already has an app with this name." (`app_name_taken`) | Delete or rename the other app on the new server, or move to another server. |
 | "This is being moved, or its old copy is still on the other server. Finish the move first." (`move_open`) | Wait for the move to finish, or remove the old copy. |
 | "You do not have permission to do that." (`forbidden`) | Only administrators can move apps. |
+| "Service apps run from their website's folder and cannot move to another server yet." (`service_app_move`) | A [service app](/guides/apps/service-apps/) cannot move yet. Through the API only, since the panel shows no move card for it. |
 
 Removing the old copy can answer "There is no old copy to remove." (`move_not_moved`): the move
 failed, or the old copy is already gone.

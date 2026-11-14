@@ -42,6 +42,7 @@ sudo journalctl -u ekpanel -u ekpanel-agent --since "10 min ago"
 | `clamav-freshclam` | ClamAV's virus database updates | Malware scans turned on |
 | `pure-ftpd` | FTP server | Any website has FTP on |
 | `docker` | Docker | After the first Docker app |
+| `ekpanel-app-<name>` | A [service app](/guides/apps/service-apps/): its program and output (also under **Logs** on the app's page) | From the next release, for each service app |
 | `ekpanel-countries` | Loads country blocking rules at boot | Country blocking on |
 
 Other logs are files:
@@ -290,6 +291,22 @@ Two more things work as designed:
 - A passkey added at one of the panel's addresses does not work at another. Sign in there with
   your password and two-factor code, and add a passkey there too. See
   [Passkeys](/guides/security/accounts/#passkeys).
+
+## A service app does not start or keeps restarting
+
+From the next release, a [service app](/guides/apps/service-apps/) runs as a systemd service. Its
+page shows the reason when it cannot be set up, and its **Process** card says "restarting" with
+the number of restarts when the program keeps stopping.
+
+- **"the folder /home/… does not exist; upload the app there first"**: the app's **Folder** is
+  not in the website. Upload the files there, or correct the folder in the app's **Settings**.
+- **It keeps restarting:** open **Logs** on the app's page. The program's own error is there: a
+  missing `node_modules` (click **Build**), a missing variable, or a port another program
+  already uses. On the server, the same log is in `journalctl -u ekpanel-app-<name>`.
+- **"Another app on this server uses this port."** (`port_taken`): choose another port, or
+  leave **Port** empty so ekPanel picks a free one and passes it as `PORT`.
+- **The domain answers 502:** the program does not listen on the app's port. It should read
+  `PORT`, or **Port** should be the one it insists on.
 
 ## The name server will not start (port 53)
 

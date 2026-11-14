@@ -43,6 +43,7 @@ sudo journalctl -u ekpanel -u ekpanel-agent --since "10 min ago"
 | `clamav-freshclam` | ClamAV-এর virus database update | Malware scan চালু থাকলে |
 | `pure-ftpd` | FTP server | কোনো website-এ FTP চালু থাকলে |
 | `docker` | Docker | প্রথম Docker app-এর পরে |
+| `ekpanel-app-<name>` | একটা [service app](/guides/apps/service-apps/): তার program আর output (app-এর পাতায় **লগ**-এর নিচেও) | পরের release থেকে, প্রতিটা service app-এর জন্য |
 | `ekpanel-countries` | Boot-এর সময় country blocking-এর rule load করে | Country blocking চালু থাকলে |
 
 অন্য log-গুলো file-এ থাকে:
@@ -279,6 +280,21 @@ Customer-এর app-এর address-এও একই page দেখায়।
 - Installer-এর `--domain` দিয়ে সেট করা domain-এ সবসময় panel-এর brand দেখায়, কোনো brand এটার নাম দিলেও।
 - Panel-এর এক address-এ যোগ করা passkey আরেক address-এ কাজ করে না। সেখানে password আর two-factor code দিয়ে sign in
   করে সেখানেও একটা passkey যোগ করুন। দেখুন [Passkey](/guides/security/accounts/#passkeys)।
+
+## একটা service app চালু হচ্ছে না বা বারবার restart হচ্ছে
+
+পরের release থেকে, একটা [service app](/guides/apps/service-apps/) systemd service হিসেবে চলে। সেট আপ না হলে তার পাতায়
+কারণ দেখায়, আর program বারবার থেমে গেলে তার **প্রসেস** (Process) card "restarting" আর কতবার restart হয়েছে দেখায়।
+
+- **"the folder /home/… does not exist; upload the app there first"**: app-এর **ফোল্ডার** website-এ নেই। File-গুলো
+  সেখানে upload করুন, অথবা app-এর **সেটিং**-এ folder ঠিক করুন।
+- **বারবার restart হচ্ছে:** app-এর পাতায় **লগ** খুলুন। Program-এর নিজের error সেখানে থাকে: `node_modules` নেই
+  (**বিল্ড**-এ click করুন), কোনো variable নেই, বা port-টা অন্য কোনো program আগেই ব্যবহার করছে। Server-এ একই log আছে
+  `journalctl -u ekpanel-app-<name>`-এ।
+- **"এই সার্ভারে অন্য একটি অ্যাপ এই পোর্ট ব্যবহার করে।"** (`port_taken`): অন্য port বেছে নিন, অথবা **পোর্ট** খালি
+  রাখুন, যাতে ekPanel একটা খালি port বেছে নিয়ে `PORT` হিসেবে দেয়।
+- **Domain 502 দিচ্ছে:** program app-এর port-এ শুনছে না। এটার `PORT` পড়া উচিত, অথবা **পোর্ট**-এ সেই port থাকা
+  উচিত যেটা program চায়।
 
 ## Name server চালু হচ্ছে না (port 53)
 

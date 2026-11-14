@@ -39,6 +39,11 @@ scheduler, প্রতি সোমবার একটা report। ekPanel-এ
 App-এর জন্য কোন **সার্ভিস** (Service)-এ চলবে সেটাও বেছে নিন। Image app-এ একটাই service থাকে, `app`; Compose app-এ তার
 Compose file-এর প্রতিটা service-এর জন্য একটা করে থাকে।
 
+পরের release থেকে, [service app](/guides/apps/service-apps/)-এর নিজের কোনো cron job নেই।
+যে website থেকে app চলে, job-টা সেখানে যোগ করুন: সেটা একই account হিসেবে চলে। আগে app-এর
+folder-এ যান, আর Node.js-কে তার পুরো path দিয়ে ডাকুন, যেমন
+`cd /home/<account>/shop && /usr/local/lib/ekpanel/node/24/bin/node scripts/report.js`।
+
 ## সময়সূচি
 
 ### Preset

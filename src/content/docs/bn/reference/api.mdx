@@ -120,7 +120,7 @@ Token-এর scope ঠিক করে API-এর কোন অংশ এটা 
 | `read` | মালিক যা দেখতে পারেন তার প্রতিটা `GET`, নিচের সব অংশে। কিছু বদলায় না। | সবগুলো |
 | `sites` | Website, WordPress, PHP app, PHP version, cron job, আর website সরানো বা আবার বানানো | `/sites`, `/wordpress`, `/php-apps`, `/php-versions`, `/cron`, `/moves` |
 | `databases` | Database আর তাদের user, আর database সরানো | `/databases`, `/moves` |
-| `apps` | Docker আর Git app, deploy, app catalogue, cron job আর app সরানো | `/apps`, `/catalog`, `/cron`, `/moves` |
+| `apps` | Docker, Git আর service app, deploy আর build, app catalogue, cron job আর app সরানো | `/apps`, `/catalog`, `/cron`, `/moves` |
 | `dns` | Cloudflare আর hosted DNS zone, record, template, name server | `/dns` |
 | `mail` | Email domain, mailbox আর forwarder | `/mail` |
 | `backups` | Backup storage, backup আর restore | `/backups` |
@@ -232,6 +232,7 @@ password বা two-factor setting বদলাতে, বা তাঁর জ�
 | Backup, restore, service restart, PHP extension, malware scan, panel update, [customer সরানো](/guides/admin/move-customer/) | Task-টা, তার `id`-সহ | `GET /tasks/{id}`, যতক্ষণ না `status` হয় `succeeded` বা `failed` |
 | Website, database বা app (বানানো বা বদলানো) | জিনিসটা, `state` `pending` | `GET /sites/{id}` (বা `/databases/{id}`, `/apps/{id}`), যতক্ষণ না `state` হয় `active` আর `applied_generation` পৌঁছায় `generation`-এ; `error` মানে ব্যর্থ হয়েছে, কারণ থাকে `message`-এ |
 | Git deploy | Deployment-টা | `GET /apps/{id}/deployments/{did}`, যতক্ষণ না `status` হয় `live` বা `failed` |
+| <Badge text="পরের release" variant="note" /> Service app-এর build (`POST /apps/{id}/build`) | একটা task | `GET /tasks/{id}`, অথবা `GET /apps/{id}`, যতক্ষণ না `build_state` হয় `ok` বা `failed`; output থাকে `build_log`-এ |
 | [Website](/guides/websites/move/), [app](/guides/apps/move/) বা [database সরানো](/guides/data/move-database/), বা [website আবার বানানো](/guides/websites/rebuild/) | সরানোর কাজটা, `phase` `copying` | `GET /sites/{id}/moves` (বা `/apps/{id}/moves`, `/databases/{id}/moves`), যতক্ষণ না সবচেয়ে নতুনটার `phase` হয় `moved` বা `failed`। পুরোনো কপি মোছা (`POST /moves/{id}/cleanup`) একটা task দিয়ে উত্তর দেয় |
 
 একটা task দেখতে এরকম:
@@ -422,6 +423,7 @@ certificate বিশ্বাস করে।
 | Cloudflare DNS | `/dns/cloudflare`, `/dns/zones` |
 | Built-in DNS | `/dns/hosted`, `/dns/templates` |
 | App আর Git deploy | `/catalog`, `/apps` (আর start, stop, log, terminal, deployment, preview-এর জন্য `/apps/{id}/...`) |
+| Service app | <Badge text="পরের release" variant="note" /> `"kind": "service"`-সহ `/apps`, আর এই field-গুলো: `site_id`, `directory`, `command`, `build_command`, `runtime` (`"node"` বা খালি), `runtime_version` (`"26"`, `"24"` বা `"22"`), `listens` আর `container_port` (program যে port চায়; না দিলে, `listens` বা domain থাকলে, panel একটা বেছে নেয়)। উত্তরে আরও থাকে `site_domain`, `site_user`, `build_state` (খালি, `running`, `ok` বা `failed`), `built_at`, আর শুধু `GET /apps/{id}`-এ `build_log`। `POST /apps/{id}/build` ("Build app", scope `apps`) build command চালায় আর একটা task-সহ `202` উত্তর দেয়। শুধু admin-রা service app বানান বা বদলান (`403 service_not_allowed`); customer-রা নিজেরগুলো start, stop, restart, build আর delete করতে পারেন। Error: `site_required`, `site_not_found`, `site_other_owner`, `invalid_directory`, `invalid_runtime`, `invalid_command`, `409 port_taken`, `no_build_command`, `409 build_running`, `409 service_app_update`, `service_app_terminal`, `409 service_app_move`, `service_app_cron`, `409 site_has_service_apps` (যে website থেকে চলে সেটা সরাতে বা মুছতে গেলে), `409 service_app_owner` (মালিক বদলানোর সময়)। দেখুন [Service app](/guides/apps/service-apps/)। |
 | Email | `/mail/servers`, `/mail/domains`, `/mail/mailboxes`, `/mail/forwarders` |
 | Cron job | `/cron` |
 | Server আর task (শুধু পড়া) | `GET /servers`, `GET /tasks`, `GET /tasks/{id}` |

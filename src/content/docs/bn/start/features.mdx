@@ -13,7 +13,7 @@ import { Aside, Badge } from '@astrojs/starlight/components';
 
 <Aside type="note">
 এই page-এর সবকিছু আছে প্রথম release, v0.1.0-এ, শুধু [API আর command line](#api-and-command-line), website, app, database ও customer অন্য
-server-এ সরানো, backup থেকে website আবার বানানো, cPanel, website archive ও Coolify থেকে ইমপোর্ট ([অনেক server](#many-servers)-এর নিচে), recovery code, passkey ও sign in থাকা device-এর তালিকা ([নিরাপত্তা](#security)-র নিচে), আর customer suspend করা, মালিক বদলানো, bandwidth limit, ব্যর্থ cron job-এর alert, reseller ও branding ছাড়া, যা আসবে পরের release-এ। এক command-এই আপনি [এটা install করতে](/start/install/) পারেন।
+server-এ সরানো, backup থেকে website আবার বানানো, cPanel, website archive ও Coolify থেকে ইমপোর্ট ([অনেক server](#many-servers)-এর নিচে), recovery code, passkey ও sign in থাকা device-এর তালিকা ([নিরাপত্তা](#security)-র নিচে), আর customer suspend করা, মালিক বদলানো, bandwidth limit, ব্যর্থ cron job-এর alert, reseller, branding ও [service app](#service-apps) ছাড়া, যা আসবে পরের release-এ। এক command-এই আপনি [এটা install করতে](/start/install/) পারেন।
 </Aside>
 
 ## Website
@@ -125,6 +125,20 @@ server-এ সরানো, backup থেকে website আবার বান�
 - প্রতিটা pull request-এর জন্য তার নিজের address-এ একটা preview app, pull request বন্ধ হলে সেটা
   সরিয়ে ফেলা হয়। Fork থেকে আসা pull request-এর কখনো preview হয় না।
 - Private repository-র জন্য ekPanel-এর বানানো একটা deploy key ব্যবহার হয়।
+
+## Service app
+
+<Badge text="পরের release" variant="note" /> [Service app guide](/guides/apps/service-apps/)
+
+- একটা website-এর folder থেকে একটা command systemd service হিসেবে চালান, website-এর account হিসেবে, Docker
+  ছাড়া: Node.js 26, 24 বা 22 (ekPanel nodejs.org থেকে install করে, check করে, pnpm আর Yarn-সহ), Go আর অন্য
+  program, আর Laravel queue runner-এর মতো worker।
+- ekPanel-এর বেছে নেওয়া একটা port, যা `PORT` হিসেবে দেওয়া হয়, অথবা program যে port চায় সেটা; free HTTPS-সহ
+  একটা domain; যেমন লেখা তেমনই পৌঁছানো variable।
+- চাইলেই চালানো যায় এমন একটা build command, যার output app-এর পাতায় দেখায়, তারপর restart।
+- একটা sandbox: কোনো privilege নেই, system read-only, শুধু নিজের website-এর home folder দেখা যায়, মালিকের
+  memory আর CPU limit-এর ভেতরে।
+- Admin-রা এগুলো সেট আপ করেন; customer-রা নিজেরগুলো চালু, বন্ধ, restart আর build করতে আর log পড়তে পারেন।
 
 ## Web terminal
 
@@ -331,6 +345,7 @@ release-এ।
 | Sub-user | বেছে নেওয়া অনুমতি-সহ sub-user। Reseller আর white-label আসছে পরের release-এ |
 | Security center | একটা web application firewall (OWASP Core Rule Set-সহ Coraza), rate limiting, অন্য service-এর জন্য fail2ban-এর মতো blocking |
 | Billing | WHMCS, Blesta আর Paymenter-এর module; পরে হয়তো built-in billing |
+| একটা aaPanel server নিয়ে নেওয়া | Proxy site, wildcard domain, port range আর source-সহ firewall rule, আগে থেকে চলা database server আর Compose project নিজের হাতে নেওয়া, Google Drive-এ backup, আর একটা aaPanel server-কে সেখানেই ekPanel server বানানো |
 
 আরও কিছু ছোট জিনিসও এখনো নেই: database browser আর import/export, একটা single file restore করা বা
 backup download করা, আর wildcard certificate (DNS-01)। এরপর phase 5-এ আসবে game server।

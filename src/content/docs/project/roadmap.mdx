@@ -21,7 +21,9 @@ its API. 4e has started: its first part, account security (recovery codes for tw
 sign-in, resetting someone's two-factor sign-in, a list of signed-in devices, and passkeys), is
 done and comes with the next release, and so is its second part: suspending customers, changing
 the owner of websites and other things, bandwidth limits in packages, and alerts for failed cron
-jobs, its third part: resellers, and its fourth: white-label branding. Sub-users come next. The full plan, with every decision and test, is
+jobs, its third part: resellers, and its fourth: white-label branding. Before sub-users comes 4h, taking over an
+aaPanel server in place; its first part, [service apps](/guides/apps/service-apps/), is done and comes
+with the next release. The full plan, with every decision and test, is
 [`PLAN.md`](https://github.com/ekPanel/ekpanel/blob/HEAD/PLAN.md) in the main repository.
 
 <Aside type="caution" title="Early software">
@@ -81,6 +83,8 @@ ready for right-to-left languages; and `install.sh` with the test VM script.
 
 Agreed on 2026-11-09. The parts come in this order, each tested in the VM like phase 3. Billing
 comes last because it builds on API tokens (4b) and resellers (4e).
+On 2026-11-14, 4h (taking over an aaPanel server in place) was put before sub-users (4e-5),
+4f and 4g.
 
 ### 4a. Releases and updates <Badge text="done" variant="success" />
 
@@ -237,9 +241,35 @@ Done in the `dev` branch; it comes with the **next release**:
     brands next to a customer's website, signing in at the reseller's domain, taking the
     reseller's branding away and back, and a domain the installer's Caddyfile already serves
 
-Still to come:
+Still to come, after 4h:
 
 - Sub-users (4e-5) with chosen permissions
+
+### 4h. Taking over an aaPanel server in place <Badge text="partly done" variant="caution" />
+
+Decided on 2026-11-14: a real aaPanel server is to move to ekPanel on the same machine, so ekPanel
+first learns to run everything such a server has (PHP and Node.js sites, Go programs, workers,
+proxy sites, Docker, databases), then takes the server over. Each part is tested in the VM.
+
+- [Service apps](/guides/apps/service-apps/) (4h-1) <Badge text="done" variant="success" />: a
+  command run by systemd from a website's folder, as the website's account: Node.js 26, 24 or 22
+  (installed from nodejs.org, checked, with pnpm and Yarn), Go and other programs, and workers.
+  A port ekPanel picks (as `PORT`) or the one the program insists on, a domain, a build command
+  run on request, and a sandbox inside the owner's limits. Administrators set them up. Done in
+  the `dev` branch; it comes with the **next release**. Tried in the VM: a Node.js app with its
+  domain and build, a Go binary on its own port, a worker, and a customer's app in their slice,
+  stopped while they were suspended
+- Proxy sites, wildcard domains with DNS-01 certificates, and firewall rules with protocols,
+  port ranges and source addresses (4h-2)
+- Adopting what already runs (4h-3): a MariaDB, MySQL or PostgreSQL server with its databases
+  and users, Compose projects and containers, and Redis
+- Backups to Google Drive (4h-4)
+- The aaPanel takeover (4h-5): reads aaPanel's own data on the same server, shows what it will
+  do (a dry run first), moves folders by renaming them, switches nginx to Caddy site by site, and
+  leaves aaPanel's files until they are removed by hand
+
+Not yet for service apps: moving them to another server, cron jobs of their own, a terminal, and
+Git deploys into their folder.
 
 ### 4f. Security center
 
